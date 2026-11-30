@@ -21,7 +21,11 @@ import { Prisma, PrismaClient } from '@prisma/client';
 
 export const TENANT_SETTING_NAME = 'app.current_community_id';
 
-type TenantScope = { mode: 'community'; communityId: string } | { mode: 'platform' };
+type TenantScope =
+  | { mode: 'community'; communityId: string }
+  | { mode: 'platform' }
+  // Inside an array-form transaction whose first statement already set the tenant.
+  | { mode: 'batch' };
 
 // Loaded without a static import because some client components import modules that import the
 // database client; browser bundles cannot resolve Node built-ins. Next.js installs
@@ -139,14 +143,23 @@ function setTenantStatement(client: PrismaClient | Prisma.TransactionClient, com
 /**
  * Wrap a Prisma client so each query runs in a short transaction that first sets the current
  * tenant. Interactive transactions set it once at the start; queries on their `tx` client then
- * run inside that transaction unchanged. Array-form `$transaction([...])` is not supported while
- * a tenant is set; use the callback form instead.
+ * run inside that transaction unchanged. Array-form `$transaction([...])` gets the tenant statement
+ * prepended to the same batch.
  */
 export function createTenantScopedClient<T extends PrismaClient>(base: T): T {
+  // Some client components import modules that import the database client. In the browser
+  // Prisma is an inert stub that throws on any property access, so leave it untouched there.
+  if (typeof window !== 'undefined') {
+    return base;
+  }
+
   const extended = base.$extends({
     name: 'tenant-row-level-security',
     query: {
       async $allOperations({ args, query }) {
+        if (tenantScopeStorage.getStore()?.mode === 'batch') {
+          return query(args);
+        }
         const communityId = await currentCommunityId();
         if (!communityId) {
           return query(args);
@@ -163,12 +176,18 @@ export function createTenantScopedClient<T extends PrismaClient>(base: T): T {
   async function scopedTransaction(arg: unknown, options?: unknown) {
     if (typeof arg !== 'function') {
       const communityId = await currentCommunityId();
-      if (communityId) {
-        throw new Error(
-          'Array-form $transaction is not supported with tenant scoping; use $transaction(async (tx) => ...).'
-        );
+      if (!communityId) {
+        return (base.$transaction as any)(arg, options);
       }
-      return (base.$transaction as any)(arg, options);
+      // The batch's own operations must not open nested transactions; the first statement in
+      // this same transaction sets the tenant for all of them.
+      const results = await tenantScopeStorage.run({ mode: 'batch' }, () =>
+        (base.$transaction as any)(
+          [setTenantStatement(base, communityId), ...(arg as Prisma.PrismaPromise<unknown>[])],
+          options
+        )
+      );
+      return (results as unknown[]).slice(1);
     }
 
     const communityId = await currentCommunityId();

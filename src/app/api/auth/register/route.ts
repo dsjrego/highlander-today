@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { message: 'Validation failed.', details: error.errors },
+        { message: 'Validation failed.', details: error.issues },
         { status: 400 }
       );
     }

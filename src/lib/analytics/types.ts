@@ -47,7 +47,7 @@ export const ANALYTICS_REFERRER_TYPES = [
 ] as const;
 
 export const AnalyticsClientEventSchema = z.object({
-  eventId: z.string().uuid().optional(),
+  eventId: z.string().guid().optional(),
   eventName: z.enum(ANALYTICS_EVENT_NAMES),
   contentType: z.enum(ANALYTICS_CONTENT_TYPES).optional().nullable(),
   contentId: z.string().trim().min(1).max(128).optional().nullable(),
@@ -57,6 +57,7 @@ export const AnalyticsClientEventSchema = z.object({
   occurredAt: z.string().datetime().optional(),
   metadata: z
     .record(
+      z.string(),
       z.union([
         z.string().max(500),
         z.number().finite(),

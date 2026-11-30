@@ -86,7 +86,7 @@ export const RecipePayloadSchema = z.object({
   title: z.string().trim().min(3).max(255),
   excerpt: optionalTrimmedString,
   introHtml: optionalTrimmedString,
-  categoryId: z.string().uuid().optional(),
+  categoryId: z.string().guid().optional(),
   featuredImageUrl: optionalTrimmedString,
   featuredImageCaption: z
     .string()

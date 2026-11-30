@@ -12,7 +12,7 @@ const UpdatePlaceSchema = z.object({
   admin1Code: z.string().trim().max(10).optional().or(z.literal('')),
   admin1Name: z.string().trim().max(120).optional().or(z.literal('')),
   admin2Name: z.string().trim().max(120).optional().or(z.literal('')),
-  parentPlaceId: z.string().uuid().optional().nullable().or(z.literal('')),
+  parentPlaceId: z.string().guid().optional().nullable().or(z.literal('')),
   isSelectable: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });
@@ -71,7 +71,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     return NextResponse.json({ place });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error updating admin place:', error);

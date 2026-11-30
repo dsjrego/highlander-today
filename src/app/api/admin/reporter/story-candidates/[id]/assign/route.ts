@@ -25,7 +25,7 @@ export async function POST(
       );
     }
     const { assignedToUserId } = z
-      .object({ assignedToUserId: z.string().uuid() })
+      .object({ assignedToUserId: z.string().guid() })
       .parse(await request.json());
     const { id } = await props.params;
     const community = await getCurrentCommunity({ headers: request.headers });

@@ -14,8 +14,8 @@ const UpdateContactSchema = z
     websiteUrl: z.string().trim().url().optional().or(z.literal('')),
     isPublic: z.boolean().optional(),
     sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
-    locationId: z.string().uuid().optional().or(z.literal('')),
-    userId: z.string().uuid().optional().or(z.literal('')),
+    locationId: z.string().guid().optional().or(z.literal('')),
+    userId: z.string().guid().optional().or(z.literal('')),
   })
   .superRefine((value, ctx) => {
     if (!hasValidPhoneDigits(value.phone || '')) {
@@ -124,7 +124,7 @@ export async function PATCH(
     return NextResponse.json({ contact });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

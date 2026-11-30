@@ -14,7 +14,7 @@ const UpdateReporterRunSchema = z.object({
   requestSummary: z.string().trim().optional().nullable(),
   editorNotes: z.string().trim().optional().nullable(),
   publicDescription: z.string().trim().optional().nullable(),
-  assignedToUserId: z.string().uuid().optional().nullable(),
+  assignedToUserId: z.string().guid().optional().nullable(),
   status: z
     .enum([
       'NEW',
@@ -233,7 +233,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

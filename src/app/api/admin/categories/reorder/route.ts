@@ -8,7 +8,7 @@ import { resolveRequestCommunityId } from '@/lib/community';
 const ReorderPayloadSchema = z.object({
   updates: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: z.string().guid(),
       sortOrder: z.number().int().min(0),
     })
   ).min(2),

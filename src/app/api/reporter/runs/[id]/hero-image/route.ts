@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 180;
 const inFlight = new Set<string>();
 const Input = z.object({
-  draftId: z.string().uuid(),
+  draftId: z.string().guid(),
   title: z.string().trim().min(3).max(255),
   body: z.string().min(10).max(200000),
 }).strict();

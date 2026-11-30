@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 
 const UpdateObservedGeoSchema = z.object({
-  matchedPlaceId: z.string().uuid().optional().nullable().or(z.literal('')),
+  matchedPlaceId: z.string().guid().optional().nullable().or(z.literal('')),
   reviewStatus: z.nativeEnum(ObservedGeoReviewStatus).optional(),
 });
 
@@ -79,7 +79,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     return NextResponse.json({ observedGeo });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error updating observed geo:', error);

@@ -24,6 +24,8 @@ export default defineConfig({
       NEXTAUTH_SECRET: 'isolated-browser-test-secret',
       OPENAI_API_KEY: '', ANTHROPIC_API_KEY: '',
       CRON_SECRET: 'isolated-browser-cron-secret',
+      // Fixtures create and delete tenants directly in the database.
+      TENANT_RESOLUTION_CACHE: 'off',
     },
   },
 });

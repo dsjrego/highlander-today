@@ -5,8 +5,8 @@ import { db } from '@/lib/db';
 import { runAsPlatform } from '@/lib/tenant-scope';
 
 const CreateCoverageSchema = z.object({
-  communityId: z.string().uuid(),
-  placeId: z.string().uuid(),
+  communityId: z.string().guid(),
+  placeId: z.string().guid(),
   coverageType: z.nativeEnum(TenantCoverageType),
   isPrimary: z.boolean().optional(),
   isActive: z.boolean().optional(),
@@ -127,7 +127,7 @@ async function handlePOST(request: NextRequest) {
     return NextResponse.json({ coverageArea }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error creating tenant coverage area:', error);

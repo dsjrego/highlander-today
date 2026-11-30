@@ -14,8 +14,8 @@ const CreateDraftEventSchema = z.object({
   startTime: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable().or(z.literal('')),
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable().or(z.literal('')),
   endTime: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable().or(z.literal('')),
-  locationId: z.string().uuid(),
-  organizationId: z.string().uuid(),
+  locationId: z.string().guid(),
+  organizationId: z.string().guid(),
   venueLabel: z.string().trim().max(160).optional().nullable().or(z.literal('')),
   imageUrl: z.string().trim().url().optional().nullable().or(z.literal('')),
 });
@@ -217,7 +217,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

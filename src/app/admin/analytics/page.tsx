@@ -19,7 +19,7 @@ export default async function AdminAnalyticsPage({
     const params = await searchParams;
     if (
       params.community &&
-      !z.string().uuid().safeParse(params.community).success
+      !z.string().guid().safeParse(params.community).success
     )
       redirect("/");
     const access = await authorizeAnalytics(await headers(), params.community);

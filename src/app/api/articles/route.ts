@@ -10,7 +10,7 @@ const CreateArticleSchema = z.object({
   title: z.string().min(3).max(255),
   body: z.string().min(10),
   excerpt: z.string().max(500).optional(),
-  categoryId: z.string().uuid().optional(),
+  categoryId: z.string().guid().optional(),
   tags: z.array(z.string()).optional(),
   featuredImageUrl: z.string().optional(),
   featuredImageCaption: z.string().max(300).optional(),
@@ -249,7 +249,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

@@ -7,7 +7,7 @@ import { canEditReporterRun } from '@/lib/reporter/permissions';
 import { upsertReporterDailyCoverageGoal } from '@/lib/reporter/daily-coverage';
 
 const ReporterDailyCoverageGoalSchema = z.object({
-  placeId: z.string().uuid().optional().nullable(),
+  placeId: z.string().guid().optional().nullable(),
   label: z.string().trim().max(120).optional().nullable(),
   targetArticleCount: z.number().int().min(1).max(5).optional(),
   priorityCoverageScopes: z.array(z.nativeEnum(ReporterCoverageScope)).min(1).optional(),
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

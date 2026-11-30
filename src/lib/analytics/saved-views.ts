@@ -1,6 +1,6 @@
 import { z } from "zod";
 export const SavedViewSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   name: z.string().trim().min(1).max(60),
   days: z.union([z.literal(7), z.literal(30), z.literal(90)]),
   device: z.enum(["all", "desktop", "mobile", "tablet", "unknown"]),

@@ -1,6 +1,6 @@
 # Tenant isolation and scale
 
-> **Status:** accepted; implemented locally, not deployed. **Updated:** 2026-11-30. **Owner:** project maintainer.
+> **Status:** accepted; release in progress. **Updated:** 2026-11-30. **Owner:** project maintainer.
 
 ## Context
 
@@ -31,6 +31,17 @@ Platform-level code runs under `runAsPlatform`: site provisioning (`/api/admin/s
 **Tenant lookup.** `resolveCommunityIdByDomain` caches results per server instance (60 s, failures 10 s, not cached on errors, 1,000 entries), and shares one lookup among concurrent requests. Site/domain admin changes clear the local cache; other instances catch up within the TTL. Middleware now sets `x-community-id` for every visitor on a known domain, not only members. Default site settings are ensured once per community per process instead of on every request.
 
 **Reporter off.** `REPORTER_AUTOMATION_ENABLED` must be exactly `true` for scheduler/machine-token calls to the daily-coverage run, run-due source collection, and the browser-worker due-source listing. When off they return HTTP 200 with `skipped: true`. Staff-initiated Reporter actions are unaffected. The Vercel cron entry is unchanged and becomes a no-op.
+
+## Release preparation (2026-11-30)
+
+- Runtime `npm audit` found new advisories, including a critical Next.js unauthenticated remote-code-execution issue in image optimization that also affects the deployed site. Patched to next 15.5.29, sanitize-html 2.18.2, undici 7.30.2, and zod 4.6.7 (major upgrade). Runtime audit is now zero.
+- Zod 4 changes handled: `ZodError.errors` → `.issues` (same list; API `details` wording changes); `.uuid()` → `.guid()` to keep zod 3's lenient ID format so existing non-RFC IDs keep validating; `z.record` takes a key schema; `.default()` now supplies output values.
+- Browser testing exposed a request hang: the tenant lookup's own query asked for the tenant again and waited on itself. Tenant lookups now run at platform scope (their tables are not tenant-protected); an integration test reproduces the hang without the fix.
+- Browser tests found two more issues, now fixed: array-form `$transaction([...])` (seven call sites) now runs with the tenant statement prepended in the same atomic batch; and the scoped wrapper is skipped in browser bundles, where Prisma is an inert stub that throws when touched. `TENANT_RESOLUTION_CACHE=off` disables the tenant cache for fixtures that edit tenant routing directly in the database (set in `playwright.config.ts`).
+- The isolation integration test creates a temporary ordinary role when the test database connects as a superuser (as CI does), since superusers bypass row-level security.
+- Final local verification: typecheck, lint, standards, runtime audit 0, 445 unit, 21 integration (as owner and as superuser), schema drift none, production build, and all 45 browser tests against a database enforcing the policies.
+- `npm run db:migrate:production -- --credential-file ~/.zshrc [--apply]` checks the production role (reports whether it bypasses row-level security), prints migration status and a point-in-time restore target, and applies only with `--apply`. The operator runs it; credentials are never printed.
+- Order: deploy code first (it is safe without the migration: with no policies the setting is ignored), then apply the migration, then verify. Rollback of the migration is `DISABLE ROW LEVEL SECURITY` per table or `TENANT_RLS_SCOPING=off`.
 
 ## Known limits
 

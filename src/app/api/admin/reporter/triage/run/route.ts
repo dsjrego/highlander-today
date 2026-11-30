@@ -7,7 +7,7 @@ import { canEditReporterRun } from '@/lib/reporter/permissions';
 import { runReporterTriageForRun } from '@/lib/reporter/reporter-triage-service';
 
 const RunReporterTriageSchema = z.object({
-  reporterRunId: z.string().uuid(),
+  reporterRunId: z.string().guid(),
 });
 
 async function fetchReporterRunDetail(runId: string) {
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

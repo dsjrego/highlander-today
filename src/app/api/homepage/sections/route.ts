@@ -18,7 +18,7 @@ import {
 const HomepageBoxTypeSchema = z.enum(['ARTICLES', 'RECIPES', 'EVENTS', 'MARKETPLACE', 'MEMORIAM']);
 const HomepageItemSelectionSchema = z.object({
   contentType: z.enum(['ARTICLE', 'RECIPE', 'EVENT', 'MARKETPLACE_LISTING']),
-  contentId: z.string().uuid(),
+  contentId: z.string().guid(),
 });
 
 const HomepageBoxInputSchema = z.object({
@@ -198,7 +198,7 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

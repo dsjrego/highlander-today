@@ -11,7 +11,7 @@ const LISTING_TYPES = ['PRODUCT', 'FOOD', 'SERVICE'] as const;
 const PUBLIC_LISTING_STATUSES: MarketplaceStatus[] = ['ACTIVE', 'PENDING', 'SOLD'];
 
 const CreateMarketplaceSchema = z.object({
-  storeId: z.string().uuid(),
+  storeId: z.string().guid(),
   title: z.string().trim().min(3).max(255),
   description: z.string().trim().min(10).max(5000).optional(),
   priceCents: z.number().int().min(0),
@@ -284,7 +284,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

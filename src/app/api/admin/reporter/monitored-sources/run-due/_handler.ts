@@ -13,13 +13,13 @@ import {
 
 export const runDueSchema = z.object({
   limit: z.number().int().min(1).max(50).optional(),
-  communityId: z.string().uuid().optional(),
+  communityId: z.string().guid().optional(),
   communitySlug: z.string().trim().min(1).max(120).optional(),
 });
 
 export const runDueQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
-  communityId: z.string().uuid().optional(),
+  communityId: z.string().guid().optional(),
   communitySlug: z.string().trim().min(1).max(120).optional(),
 });
 

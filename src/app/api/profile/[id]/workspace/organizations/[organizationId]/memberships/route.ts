@@ -5,7 +5,7 @@ import { canGrantOwnerRole, ORGANIZATION_MEMBERSHIP_ROLE_OPTIONS, ORGANIZATION_M
 import { getAuthorizedWorkspaceOrganization } from '@/lib/workspace-organization-auth';
 
 const CreateMembershipSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.string().guid(),
   role: z.enum(ORGANIZATION_MEMBERSHIP_ROLE_OPTIONS),
   status: z.enum(ORGANIZATION_MEMBERSHIP_STATUS_OPTIONS).optional(),
   title: z.string().trim().max(160).optional().or(z.literal('')),
@@ -107,7 +107,7 @@ export async function POST(
     return NextResponse.json({ membership }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error creating workspace organization membership:', error);

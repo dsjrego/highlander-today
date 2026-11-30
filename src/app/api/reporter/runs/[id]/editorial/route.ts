@@ -11,17 +11,17 @@ const Input = z.object({
   intent: z.enum(['save', 'publish']),
   title: z.string().trim().min(3).max(255),
   body: z.string().min(10).max(200000),
-  categoryId: z.string().uuid().nullable(),
+  categoryId: z.string().guid().nullable(),
   featuredImageUrl: z.string().max(2048).refine((value) => {
     if (!value || /^\/uploads\/[a-zA-Z0-9/_\-.]+$/.test(value)) return true;
     try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password; }
     catch { return false; }
   }, 'Choose a valid image.').nullable().optional(),
   featuredImageCaption: z.string().trim().max(300).nullable().optional(),
-  draftId: z.string().uuid(),
+  draftId: z.string().guid(),
   runVersion: z.string().datetime(),
   articleVersion: z.string().datetime().nullable(),
-  resolvedIssueIds: z.array(z.string().uuid()).max(100).default([]),
+  resolvedIssueIds: z.array(z.string().guid()).max(100).default([]),
 });
 class EditorialError extends Error {
   constructor(

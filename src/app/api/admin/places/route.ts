@@ -12,7 +12,7 @@ const CreatePlaceSchema = z.object({
   admin1Code: z.string().trim().max(10).optional().or(z.literal('')),
   admin1Name: z.string().trim().max(120).optional().or(z.literal('')),
   admin2Name: z.string().trim().max(120).optional().or(z.literal('')),
-  parentPlaceId: z.string().uuid().optional().nullable().or(z.literal('')),
+  parentPlaceId: z.string().guid().optional().nullable().or(z.literal('')),
 });
 
 function isSuperAdmin(request: NextRequest) {
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ place }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error creating admin place:', error);

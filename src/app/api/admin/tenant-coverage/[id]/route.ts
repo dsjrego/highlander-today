@@ -83,7 +83,7 @@ async function handlePATCH(request: NextRequest, props: { params: Promise<{ id: 
     return NextResponse.json({ coverageArea });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error updating tenant coverage area:', error);

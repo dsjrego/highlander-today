@@ -13,7 +13,7 @@ const PLACE_RELATIONSHIP_OPTIONS = [
 
 const CurrentLocationSchema = z
   .object({
-    placeId: z.string().uuid().nullable().optional(),
+    placeId: z.string().guid().nullable().optional(),
     fallbackLocationText: z.string().trim().max(255).optional().or(z.literal('')),
   })
   .superRefine((value, ctx) => {
@@ -30,7 +30,7 @@ const CurrentLocationSchema = z
   });
 
 const ConnectedPlaceSchema = z.object({
-  placeId: z.string().uuid(),
+  placeId: z.string().guid(),
   relationshipType: z
     .nativeEnum(UserPlaceRelationshipType)
     .refine((value) => PLACE_RELATIONSHIP_OPTIONS.includes(value as (typeof PLACE_RELATIONSHIP_OPTIONS)[number]), {
@@ -378,7 +378,7 @@ export async function PATCH(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

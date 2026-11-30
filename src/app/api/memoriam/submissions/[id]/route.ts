@@ -9,7 +9,7 @@ const UpdateMemoriamSubmissionSchema = z.object({
     .enum(['DRAFT', 'PENDING_REVIEW', 'NEEDS_CLARIFICATION', 'APPROVED', 'REJECTED'])
     .optional(),
   reviewNotes: z.string().trim().max(4000).nullable().optional(),
-  assignedToUserId: z.string().uuid().nullable().optional(),
+  assignedToUserId: z.string().guid().nullable().optional(),
 });
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -170,7 +170,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

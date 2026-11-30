@@ -11,7 +11,7 @@ const CreateCategorySchema = z.object({
   slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
   contentModel: z.nativeEnum(CategoryContentModel).nullable().optional(),
   minTrustLevel: z.nativeEnum(TrustLevel).optional(),
-  parentCategoryId: z.string().uuid().nullable().optional(),
+  parentCategoryId: z.string().guid().nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
 });
 

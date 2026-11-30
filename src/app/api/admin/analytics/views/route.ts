@@ -12,7 +12,7 @@ import { isSameOriginMutation } from "@/lib/request-security";
 
 async function context(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("community");
-  if (requested) z.string().uuid().parse(requested);
+  if (requested) z.string().guid().parse(requested);
   const access = await authorizeAnalytics(request.headers, requested);
   return {
     communityId: access.community.id,

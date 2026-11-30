@@ -64,7 +64,7 @@ export const ReportFiltersSchema = z
     excludeStaff: z.coerce
       .string()
       .transform((v) => v !== "false")
-      .default("true"),
+      .default(true),
   })
   .refine((v) => {
     const days = (Date.parse(v.end) - Date.parse(v.start)) / 86400_000;

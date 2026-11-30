@@ -12,7 +12,7 @@ import {
 
 const dueBrowserSourcesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
-  communityId: z.string().uuid().optional(),
+  communityId: z.string().guid().optional(),
   communitySlug: z.string().trim().min(1).max(120).optional(),
 });
 
@@ -158,7 +158,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

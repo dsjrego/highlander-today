@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { canReviewMemoriam } from '@/lib/memoriam/permissions';
 
 const AddContributorSchema = z.object({
-  userId: z.string().uuid('userId must be a valid UUID'),
+  userId: z.string().guid('userId must be a valid UUID'),
   role: z.enum(['STEWARD', 'CO_STEWARD', 'FAMILY']),
   displayName: z.string().trim().max(120).optional().nullable(),
   relationshipToDeceased: z.string().trim().max(120).optional().nullable(),
@@ -208,7 +208,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

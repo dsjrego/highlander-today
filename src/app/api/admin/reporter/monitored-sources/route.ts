@@ -21,7 +21,7 @@ const createMonitoredSourceSchema = z.object({
   url: z.string().trim().min(3).max(2048),
   publisher: z.string().trim().max(160).optional().or(z.literal('')),
   notes: z.string().trim().max(1000).optional().or(z.literal('')),
-  placeId: z.string().uuid().optional().nullable(),
+  placeId: z.string().guid().optional().nullable(),
   status: z.enum(REPORTER_MONITORED_SOURCE_STATUS_OPTIONS).optional(),
   fetchFrequencyMinutes: z.number().int().min(15).max(10080).optional(),
 });
@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

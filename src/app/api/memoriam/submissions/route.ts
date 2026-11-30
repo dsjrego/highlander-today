@@ -45,7 +45,7 @@ const CreateMemoriamSubmissionSchema = z.object({
       serviceDetails: z.string().trim().max(5000).optional().nullable(),
       familyDetails: z.string().trim().max(5000).optional().nullable(),
       provenanceNote: z.string().trim().max(500).optional().nullable(),
-      categoryId: z.string().uuid().optional().nullable(),
+      categoryId: z.string().guid().optional().nullable(),
       videoEmbeds: z.array(z.string().url()).max(10).optional().default([]),
       serviceStreamUrl: z.string().url().optional().nullable(),
     })
@@ -408,7 +408,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

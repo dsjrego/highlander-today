@@ -173,7 +173,7 @@ async function handlePOST(request: NextRequest, props: { params: Promise<{ id: s
     return NextResponse.json({ site: serializeSite(site!) }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

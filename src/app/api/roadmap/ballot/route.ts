@@ -8,7 +8,7 @@ import { resolveRequestCommunityId } from '@/lib/community';
 
 const SaveBallotSchema = z.object({
   ideaIds: z
-    .array(z.string().uuid())
+    .array(z.string().guid())
     .max(
       MAX_ROADMAP_BALLOT_SIZE,
       `You can rank up to ${MAX_ROADMAP_BALLOT_SIZE} ideas`
@@ -226,7 +226,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

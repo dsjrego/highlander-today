@@ -23,7 +23,7 @@ const ManagePageSchema = z
 
     // Memory moderation sub-action
     memoryAction: z.enum(['approve', 'reject', 'hide']).optional(),
-    memoryId: z.string().uuid().optional(),
+    memoryId: z.string().guid().optional(),
   })
   .refine(
     (data) => {
@@ -245,7 +245,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

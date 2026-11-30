@@ -18,7 +18,7 @@ const MODERATION_STATUSES = [
 const ModerateRoadmapIdeaSchema = z.object({
   status: z.enum(MODERATION_STATUSES),
   staffNotes: z.string().trim().max(2000).nullable().optional(),
-  mergedIntoIdeaId: z.string().uuid().nullable().optional(),
+  mergedIntoIdeaId: z.string().guid().nullable().optional(),
 });
 
 function buildPermissionUser(request: NextRequest): PermissionUser | null {
@@ -215,7 +215,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

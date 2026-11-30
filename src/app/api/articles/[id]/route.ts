@@ -11,7 +11,7 @@ const UpdateArticleSchema = z.object({
   title: z.string().min(3).max(255).optional(),
   body: z.string().min(10).optional(),
   excerpt: z.string().max(500).optional(),
-  categoryId: z.string().uuid().optional(),
+  categoryId: z.string().guid().optional(),
   status: z.enum(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'UNPUBLISHED']).optional(),
   tags: z.array(z.string()).optional(),
   featuredImageUrl: z.string().optional().nullable(),
@@ -268,7 +268,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

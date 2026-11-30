@@ -8,8 +8,8 @@ import { normalizeReporterRunInput } from '@/lib/reporter/run-normalizer';
 import { createReporterClaimsFromSourcePacketAnalysis } from '@/lib/reporter/claim-service';
 
 const CreateReporterRunSchema = z.object({
-  assignedToUserId: z.string().uuid().optional(),
-  storyCandidateId: z.string().uuid().optional().nullable(),
+  assignedToUserId: z.string().guid().optional(),
+  storyCandidateId: z.string().guid().optional().nullable(),
   mode: z.enum(['REQUEST', 'INTERVIEW', 'RESEARCH', 'HYBRID']).optional().nullable(),
   requestType: z
     .enum(['ARTICLE_REQUEST', 'STORY_TIP', 'EDITOR_ASSIGNMENT'])
@@ -303,7 +303,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

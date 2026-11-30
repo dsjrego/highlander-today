@@ -5,7 +5,7 @@ import { logActivity } from '@/lib/activity-log';
 import { hasOrganizationAdminAccess } from '@/lib/organization-admin';
 
 const CreateMembershipSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.string().guid(),
   role: z.enum(['OWNER', 'MANAGER', 'STAFF', 'BOARD_MEMBER', 'VOLUNTEER', 'PASTOR', 'OFFICIAL', 'ADMINISTRATOR']),
   status: z.enum(['PENDING', 'ACTIVE', 'REJECTED', 'REMOVED']).optional(),
   title: z.string().trim().max(160).optional().or(z.literal('')),
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     return NextResponse.json({ membership }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error creating organization membership:', error);

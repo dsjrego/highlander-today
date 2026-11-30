@@ -76,7 +76,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
 const UpdateRecipeSchema = z
   .object({
     status: z.enum(['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'UNPUBLISHED']).optional(),
-    categoryId: z.string().uuid().nullable().optional(),
+    categoryId: z.string().guid().nullable().optional(),
   })
   .refine((value) => value.status !== undefined || value.categoryId !== undefined, {
     message: 'At least one field must be provided.',
@@ -199,7 +199,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

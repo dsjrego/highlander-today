@@ -15,7 +15,7 @@ const UpdateDepartmentSchema = z
     hoursSummary: z.string().trim().max(255).optional().or(z.literal('')),
     isPublic: z.boolean().optional(),
     sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
-    locationId: z.string().uuid().optional().or(z.literal('')),
+    locationId: z.string().guid().optional().or(z.literal('')),
   })
   .superRefine((value, ctx) => {
     if (!hasValidPhoneDigits(value.contactPhone || '')) {
@@ -133,7 +133,7 @@ export async function PATCH(
     return NextResponse.json({ department });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: error.issues }, { status: 400 });
     }
 
     console.error('Error updating organization department:', error);

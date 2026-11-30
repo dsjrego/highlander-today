@@ -276,6 +276,6 @@ describe('OpenAIReporterProvider', () => {
         packet: buildPacket(),
         draftType: REPORTER_DRAFT_TYPE.ARTICLE_DRAFT,
       })
-    ).rejects.toThrow('Required');
+    ).rejects.toThrow(/expected string, received undefined/);
   });
 });

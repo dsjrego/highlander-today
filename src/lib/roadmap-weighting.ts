@@ -31,7 +31,7 @@ export const ROADMAP_WEIGHT_CONSTRAINTS: RoadmapWeightConstraints = {
 
 export const UpdateRoadmapWeightSchema = z
   .object({
-    userId: z.string().uuid(),
+    userId: z.string().guid(),
     multiplierPercent: z
       .number()
       .int()

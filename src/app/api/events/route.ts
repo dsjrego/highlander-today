@@ -24,13 +24,13 @@ const CreateEventSchema = z.object({
   startTime: z.string().optional(), // time string (HH:MM)
   endDate: z.string().optional(),
   endTime: z.string().optional(),
-  locationId: z.string().uuid(),
+  locationId: z.string().guid(),
   venueLabel: z.string().trim().max(160).optional().or(z.literal('')),
   costText: z.string().optional(),
   contactInfo: z.string().optional(),
   imageUrl: z.string().optional(),
   status: z.enum(['PENDING_REVIEW', 'PUBLISHED', 'UNPUBLISHED']).optional(),
-  organizationId: z.string().uuid(),
+  organizationId: z.string().guid(),
   recurrence: RecurrenceSchema.optional(),
 });
 
@@ -287,7 +287,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

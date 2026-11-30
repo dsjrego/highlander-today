@@ -19,7 +19,7 @@ const UpdateEventSchema = z.object({
   startTime: z.string().optional().nullable(),
   endDate: z.string().optional().nullable(),
   endTime: z.string().optional().nullable(),
-  locationId: z.string().uuid().optional(),
+  locationId: z.string().guid().optional(),
   venueLabel: z.string().max(160).optional().nullable(),
   imageUrl: z.string().optional().nullable(),
   costText: z.string().max(255).optional().nullable(),
@@ -242,7 +242,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }

@@ -9,8 +9,8 @@ import { createAnalyticsEvent } from "@/lib/analytics/server";
 
 const SendMessageSchema = z
   .object({
-    conversationId: z.string().uuid().optional(),
-    recipientId: z.string().uuid().optional(),
+    conversationId: z.string().guid().optional(),
+    recipientId: z.string().guid().optional(),
     body: z.string().trim().min(1).max(5000).optional(),
     content: z.string().trim().min(1).max(5000).optional(),
     createOnly: z.boolean().optional(),
@@ -28,9 +28,9 @@ const SendMessageSchema = z
           "STATIC_PAGE",
           "SUPPORT_PAGE",
         ]),
-        contentId: z.string().uuid(),
-        anonymousVisitorId: z.string().uuid(),
-        sessionId: z.string().uuid(),
+        contentId: z.string().guid(),
+        anonymousVisitorId: z.string().guid(),
+        sessionId: z.string().guid(),
       })
       .optional(),
   })
@@ -412,7 +412,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Validation failed", details: error.errors },
+        { error: "Validation failed", details: error.issues },
         { status: 400 },
       );
     }

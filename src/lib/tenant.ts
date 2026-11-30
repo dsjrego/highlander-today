@@ -1,5 +1,6 @@
 import { TenantDomainStatus } from '@prisma/client';
 import { db } from './db';
+import { runAsPlatform } from './tenant-scope';
 
 export interface ResolveTenantCommunityOptions {
   preferredCommunityId?: string;
@@ -57,6 +58,12 @@ async function findCommunityIdByLegacyDomain(domain: string) {
  */
 const TENANT_CACHE_TTL_MS = 60_000;
 const TENANT_NEGATIVE_CACHE_TTL_MS = 10_000;
+
+// Set TENANT_RESOLUTION_CACHE=off where tenant routing is edited directly in the database (browser
+// test fixtures); admin domain changes already clear the cache.
+function isTenantResolutionCacheEnabled() {
+  return process.env.TENANT_RESOLUTION_CACHE?.trim().toLowerCase() !== 'off';
+}
 const TENANT_CACHE_MAX_ENTRIES = 1_000;
 
 const tenantResolutionCache = new Map<
@@ -75,6 +82,10 @@ export async function resolveCommunityIdByDomain(domain: string) {
     return null;
   }
 
+  if (!isTenantResolutionCacheEnabled()) {
+    return runAsPlatform(() => resolveCommunityIdByDomainUncached(normalizedDomain));
+  }
+
   const now = Date.now();
   const cached = tenantResolutionCache.get(normalizedDomain);
   if (cached) {
@@ -87,7 +98,9 @@ export async function resolveCommunityIdByDomain(domain: string) {
     tenantResolutionCache.delete(normalizedDomain);
   }
 
-  const pending = resolveCommunityIdByDomainUncached(normalizedDomain);
+  // The lookup reads routing tables that are not tenant-scoped. It must run without a tenant
+  // scope: deriving a scope for these queries would ask this same function again and wait on itself.
+  const pending = runAsPlatform(() => resolveCommunityIdByDomainUncached(normalizedDomain));
   tenantResolutionCache.set(normalizedDomain, { communityId: null, expiresAt: 0, pending });
 
   try {

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
     const requested = params.get("community");
-    if (requested) z.string().uuid().parse(requested);
+    if (requested) z.string().guid().parse(requested);
     const access = await authorizeAnalytics(request.headers, requested);
     const limit = consumeRateLimit(
       `analytics-report:${access.userId}:${access.community.id}`,

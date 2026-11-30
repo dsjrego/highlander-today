@@ -22,7 +22,7 @@ const UpdateReporterInterviewSchema = z.object({
   interviewType: z.nativeEnum(ReporterInterviewType).optional(),
   priority: z.nativeEnum(ReporterInterviewPriority).optional(),
   intervieweeName: z.string().trim().min(1).optional(),
-  intervieweeUserId: z.string().uuid().optional().nullable(),
+  intervieweeUserId: z.string().guid().optional().nullable(),
   inviteEmail: z.string().trim().email().optional().nullable().or(z.literal('')),
   relationshipToStory: z.string().trim().optional().nullable(),
   purpose: z.string().trim().min(1).optional(),
@@ -249,7 +249,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Validation failed', details: error.errors },
+        { error: 'Validation failed', details: error.issues },
         { status: 400 }
       );
     }
