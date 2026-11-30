@@ -6,6 +6,8 @@ import { sanitizeArticleHtml, stripHtmlToText } from '@/lib/sanitize';
 import { canConvertReporterToArticle } from '@/lib/reporter/permissions';
 import { findIncompleteReporterCopy } from '@/lib/reporter/draft-validator';
 
+class ReporterConversionConflict extends Error {}
+
 function slugify(value: string) {
   return value
     .toLowerCase()
@@ -113,13 +115,14 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
         },
       });
 
-      await tx.reporterRun.update({
-        where: { id: run.id },
+      const claimed = await tx.reporterRun.updateMany({
+        where: { id: run.id, communityId: run.communityId, linkedArticleId: null },
         data: {
           linkedArticleId: createdArticle.id,
           status: 'CONVERTED_TO_ARTICLE',
         },
       });
+      if (claimed.count !== 1) throw new ReporterConversionConflict();
 
       await tx.reporterDraft.update({
         where: { id: draft.id },
@@ -145,6 +148,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     return NextResponse.json(article, { status: 201 });
   } catch (error) {
+    if (error instanceof ReporterConversionConflict || (error && typeof error === 'object' && 'code' in error && error.code === 'P2002')) {
+      return NextResponse.json({ error: 'Reporter conversion changed concurrently; reload the run' }, { status: 409 });
+    }
     console.error('Error converting reporter run to article:', error);
     return NextResponse.json(
       { error: 'Failed to convert reporter run to article' },

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import UserAvatar from '@/components/shared/UserAvatar';
+import { sanitizeArticleHtml } from '@/lib/sanitize';
 import { getArticleUiImageUrl } from '@/lib/article-images';
 import { formatRecipeTimeLabel } from '@/lib/recipes';
 import { getRecipeMediaDisplayUrl } from '@/lib/recipe-media';
@@ -280,7 +281,7 @@ export default function RecipeDetailClient({ recipeId }: RecipeDetailClientProps
               <section className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-[0_12px_28px_rgba(15,23,42,0.06)]">
                 <div
                   className="prose prose-lg max-w-none prose-headings:text-slate-950 prose-p:text-slate-700 prose-li:text-slate-700 prose-a:text-[var(--brand-accent)]"
-                  dangerouslySetInnerHTML={{ __html: recipe.introHtml }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(recipe.introHtml) }}
                 />
               </section>
             ) : null}

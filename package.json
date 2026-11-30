@@ -33,7 +33,13 @@
     "reporter:collect:local": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/reporter-local-browser-collector.ts",
     "reporter:worker:local-browser": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/reporter-local-browser-collector.ts",
     "docker:up": "docker-compose up -d",
-    "docker:down": "docker-compose down"
+    "docker:down": "docker-compose down",
+    "check:standards": "node scripts/check-repository-standards.mjs",
+    "db:inspect": "node scripts/inspect-database.mjs",
+    "docs:index": "node scripts/generate-doc-index.mjs",
+    "db:rehearse-recovery": "node scripts/rehearse-database-recovery.mjs",
+    "reporter:audit-sources": "node scripts/audit-reporter-sources.mjs",
+    "reporter:probe-collection": "ts-node --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"Node\"}' scripts/reporter-collection-probe.ts"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
@@ -41,7 +47,6 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1140.0",
     "@prisma/client": "^5.7.0",
-    "@tailwindcss/typography": "^0.5.19",
     "@tiptap/core": "^3.31.3",
     "@tiptap/extension-image": "^3.31.3",
     "@tiptap/extension-link": "^3.31.3",
@@ -51,26 +56,26 @@
     "@tiptap/pm": "^3.31.3",
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
-    "autoprefixer": "^10.4.16",
     "bcryptjs": "^2.4.3",
     "d3": "^7.8.5",
     "date-fns": "^2.30.0",
     "htmlparser2": "10.1.0",
     "lucide-react": "^0.309.0",
-    "next": "^15.5.24",
+    "next": "^15.5.27",
     "next-auth": "^4.24.15",
-    "postcss": "8.5.28",
     "react": "^18.2.0",
     "react-calendar": "^4.2.1",
     "react-dom": "^18.2.0",
     "sanitize-html": "^2.17.7",
-    "sharp": "^0.35.4",
-    "tailwindcss": "^3.4.0",
+    "sharp": "^0.35.5",
     "typescript": "^5.3.0",
-    "zod": "^3.22.4",
-    "web-vitals": "6.2.3"
+    "undici": "^7.30.0",
+    "web-vitals": "6.2.3",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@tailwindcss/typography": "^0.5.19",
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^14.1.2",
     "@types/bcryptjs": "^2.4.6",
@@ -79,21 +84,24 @@
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.3.7",
     "@types/sanitize-html": "^2.16.1",
+    "autoprefixer": "^10.4.16",
     "eslint": "^8.55.0",
-    "eslint-config-next": "^15.5.24",
+    "eslint-config-next": "^15.5.27",
     "jest": "^29.7.0",
     "playwright": "^1.60.0",
+    "postcss": "8.5.28",
     "prettier": "^3.1.0",
     "prisma": "^5.7.0",
+    "tailwindcss": "^3.4.0",
     "ts-jest": "^29.1.1",
-    "ts-node": "^10.9.2",
-    "@axe-core/playwright": "4.13.0"
+    "ts-node": "^10.9.2"
   },
   "engines": {
-    "node": ">=22.13.0",
+    "node": ">=22.19.0",
     "npm": ">=10.0.0"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "$postcss",
+    "postcss-selector-parser": "7.1.6"
   }
 }

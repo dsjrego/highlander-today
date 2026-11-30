@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
-import { isIP } from 'node:net';
+import { isIP, type LookupFunction } from 'node:net';
+import { Agent } from 'undici';
 
 const BLOCKED_HOSTNAMES = new Set([
   'localhost',
@@ -49,6 +50,25 @@ export function isPrivateNetworkAddress(address: string) {
   return true;
 }
 
+/** Validate and return the same DNS addresses used by the socket. A separate
+ * preflight lookup alone permits DNS rebinding between validation and connect. */
+export const publicAddressLookup: LookupFunction = (hostname, options, callback) => {
+  void lookup(hostname, { all: true, verbatim: true }).then((addresses) => {
+    if (!addresses.length || addresses.some(({address})=>isPrivateNetworkAddress(address))) {
+      callback(new Error('Source URL resolves to a private or reserved network.'), '');
+      return;
+    }
+    const eligible = options.family ? addresses.filter(a=>a.family===options.family) : addresses;
+    if (!eligible.length) { callback(new Error('No public address for the requested family.'), ''); return; }
+    if (options.all) callback(null, eligible);
+    else callback(null, eligible[0].address, eligible[0].family);
+  }, (error: NodeJS.ErrnoException) => callback(error, ''));
+};
+const publicFetchAgent = new Agent({
+  connect: { lookup: publicAddressLookup, timeout: 10000 },
+  connections: 5, keepAliveTimeout: 1000, keepAliveMaxTimeout: 1000,
+});
+
 export async function validatePublicHttpUrl(value: string) {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol)) {
@@ -90,7 +110,8 @@ export async function fetchPublicHttpUrl(
 
   for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
     const validatedUrl = await validatePublicHttpUrl(currentUrl);
-    const response = await fetch(validatedUrl, { ...init, redirect: 'manual' });
+    const options = { ...init, dispatcher: publicFetchAgent, redirect: 'manual' as const };
+    const response = await fetch(validatedUrl, options);
 
     if (![301, 302, 303, 307, 308].includes(response.status)) {
       return response;
@@ -101,6 +122,7 @@ export async function fetchPublicHttpUrl(
     if (redirectCount === maxRedirects) {
       throw new Error('Source URL exceeded the redirect limit.');
     }
+    await response.body?.cancel();
     currentUrl = new URL(location, validatedUrl).toString();
   }
 

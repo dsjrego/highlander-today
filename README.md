@@ -2,7 +2,9 @@
 
 Highlander Today is a multi-tenant local community platform focused first on Cambria Heights / Cambria County, Pennsylvania. It combines trusted local content, events, marketplace/storefronts, help wanted, private messaging, directory/organization workflows, and a trust-based membership model built around real identity and vouching.
 
-This README is the repo-facing setup and architecture overview. The current implementation ledger, priorities, and session handoff live in [PROJECT-STATUS.md](/Users/dennisdestjeor/work/highlander-today/PROJECT-STATUS.md). If this README and project status disagree, use `PROJECT-STATUS.md`.
+Highlander is the flagship SivicOS implementation. See the [community charter](docs/strategy/community-charter.md), [documentation index](docs/README.md), and [engineering standard](docs/standards/engineering.md).
+
+This README is the repo-facing setup and architecture overview. Current priorities, evidence, and session handoff live in [PROJECT-STATUS.md](PROJECT-STATUS.md). Executable configuration establishes implementation; dated verification and deployment evidence establish checked behavior. Reconcile conflicting documentation with those sources.
 
 Repository:
 
@@ -12,7 +14,7 @@ Repository:
 
 ## Current Product Scope
 
-Major live foundations:
+Implemented foundations (current deployed behavior requires separate verification):
 
 - Auth, permissions, trust, suspension, audit/activity logging, and tenant-aware community resolution
 - Profiles, vouching, blocking, private messaging, and account settings on `/profile/[id]`
@@ -35,14 +37,14 @@ Still intentionally partial or not part of the live product:
 
 ## Tech Stack
 
-- Next.js 14 App Router
+- Next.js 15 App Router
 - TypeScript
 - PostgreSQL 16
 - Prisma ORM
 - NextAuth.js v4 with JWT sessions
 - Tailwind CSS
 - TipTap editor for rich article editing
-- isomorphic-dompurify for HTML sanitization
+- sanitize-html for HTML sanitization
 - Sharp for image processing
 - Cloudflare R2 for production uploads
 - Jest + React Testing Library
@@ -52,20 +54,20 @@ Still intentionally partial or not part of the live product:
 
 - Canonical Prisma schema path is `prisma/schema.prisma`. Do not use or recreate a root-level `schema.prisma`.
 - Database access should import `db` from `@/lib/db`.
-- Active auth config lives at `src/app/api/auth/[...nextauth]/route.ts`.
+- The auth handler lives at `src/app/api/auth/[...nextauth]/route.ts`; shared options are defined in `src/lib/auth.ts`.
 - Do not reintroduce a Prisma adapter for auth. The app uses JWT sessions and `PrismaAdapter` breaks the credential-login path in this project.
 - Middleware sets request headers such as `x-user-id`, `x-user-role`, and `x-user-trust-level` for `/api/*`; many active routes rely on those headers.
 - The canonical article route family is `/local-life/*`. Legacy `/articles/*` exists only for backward-compatibility redirects.
 - Categories and navigation are database-driven. Do not hardcode category names, slugs, or menu structure.
 - Theme manifests are generated from `src/lib/theme/manifests/` by `scripts/generate-theme-manifests.js`; do not hand-edit the generated registry.
-- The repo still follows a `prisma db push` rollout style rather than a committed Prisma migrations history.
+- Committed Prisma migrations live in `prisma/migrations/`. Use `npm run db:migrate:deploy` for shared/deployed databases; see [database operations](docs/operations/database.md). `db:push` is only for disposable local prototyping.
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js 18+
-- npm 9+
+- Node.js 22.23.2 (pinned in `.nvmrc`; use `nvm use`)
+- npm 10+
 - Docker Desktop or Docker Engine
 
 ### Local database port
@@ -76,11 +78,14 @@ This project intentionally uses `5433` because many local machines already have 
 
 ### Quick start
 
+For a fresh local database, first create `.env` using the [environment settings below](#environment). Existing databases must follow the [migration/baseline procedure](prisma/migrations/README.md) before applying history.
+
 ```bash
-npm install
-docker-compose up -d
+nvm use
+npm ci
+docker compose up -d
 npm run db:generate
-npm run db:push
+npm run db:migrate:deploy
 npx prisma db seed
 SUPER_ADMIN_EMAIL=admin@highlandertoday.local SUPER_ADMIN_PASSWORD='ChangeMe123!' npm run db:create-super-admin
 npm run dev
@@ -105,7 +110,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ```
 
-Optional variables include Cloudflare R2 upload settings, MaxMind login geolocation credentials, and reporter model settings such as `REPORTER_MODEL_PROVIDER`, the per-task `REPORTER_MODEL_*` routes, and `OPENAI_API_KEY`. All OpenAI Reporter actions and retries use GPT-6 Luna (`gpt-6-luna`) with medium reasoning, enforced by the shared routing policy. See `.env.example` and `PROJECT-STATUS.md` when adding those.
+Optional variables include Cloudflare R2 upload settings, MaxMind login geolocation credentials, and reporter model settings such as `REPORTER_MODEL_PROVIDER`, the per-task `REPORTER_MODEL_*` routes, and `OPENAI_API_KEY`. Reporter model selection is server-controlled: all OpenAI task routes, including source analysis, drafting, interviews, extraction/classification and bounded retries, use GPT-6 Luna (`gpt-6-luna`) with medium reasoning. Risk flags remain recorded without changing this owner-selected model policy. See `.env.example` and `PROJECT-STATUS.md` when adding those.
 
 ### Initial admin bootstrap
 
@@ -182,7 +187,16 @@ Routes that still exist but should not be treated as the primary implementation 
 ## Key Repo Landmarks
 
 ```text
+docs/
+  standards/
+  strategy/
+  architecture/
+  product/
+  operations/
+  decisions/
+  history/
 prisma/
+  migrations/
   schema.prisma
   seed.ts
 src/app/
@@ -242,7 +256,7 @@ GOOGLE_CLIENT_SECRET=...
 
 Set those values in the Vercel production environment, redeploy, and verify that the deployed app is serving auth from `https://highlander.today` rather than a preview or localhost URL.
 
-For the full Vercel operator setup, use [VERCEL.md](/Users/dennisdestjeor/work/highlander-today/VERCEL.md). That file is now the canonical reference for:
+For the full Vercel operator setup, use [VERCEL.md](docs/operations/VERCEL.md). That file is now the canonical reference for:
 
 - production environment variables
 - Google OAuth production settings
@@ -289,6 +303,7 @@ Notes:
 Common commands:
 
 ```bash
+npm run check:standards
 npm run lint
 npm run test:unit
 npm run typecheck
@@ -301,42 +316,12 @@ The repository now also includes a GitHub Actions workflow at `.github/workflows
 
 ## Deployment Notes
 
-This repo is not production-ready by default. Before deployment, plan for:
+The recorded hosting baseline is Vercel + Neon Postgres, Cloudflare DNS/R2, and credentials + Google OAuth. Namecheap is the registrar. Recorded deployment history is not a current production health certificate.
 
-- managed PostgreSQL
-- object storage/CDN for uploads instead of local `public/uploads`
-- secret management
-- production-safe Super Admin bootstrap
-- published Google/Facebook OAuth apps
-- rate limiting and email notifications
+Use [release and recovery](docs/operations/release-and-recovery.md), [database operations](docs/operations/database.md), and [Vercel setup](docs/operations/VERCEL.md). Apply reviewed migrations with `npm run db:migrate:deploy`; do not routinely run seeds or bootstrap accounts on an existing production database. Confirm environment identity and recovery readiness first.
 
-The project includes a `Dockerfile`, but deployment work should happen after the repository is under source control and the remaining deployment-facing docs/config are cleaned up.
-
-Current domain-management note:
-
-- Assume Namecheap is the active registrar and current DNS starting point unless the domain is later moved to Cloudflare or another DNS provider on purpose.
-
-Minimum pre-launch verification sequence:
-
-```bash
-npm run lint
-npm run test:unit
-npm run typecheck
-npm run build
-```
-
-If those pass, follow the production bootstrap flow from `PROJECT-STATUS.md`:
-
-```bash
-npm run db:push
-npx prisma db seed
-SUPER_ADMIN_EMAIL=... SUPER_ADMIN_PASSWORD=... npm run db:create-super-admin
-```
+Database integration and browser tests use an isolated local test database; see [verification layers](docs/operations/testing.md). Empty required suites fail. Runtime/configuration and documentation checks run in CI alongside lint, unit tests, typecheck, build, and isolated workflow checks.
 
 ## Source Of Truth
 
-If README and project status ever disagree, use these in order:
-
-1. `PROJECT-STATUS.md`
-2. Active source files
-3. `README.md`
+Use `AGENTS.md` for working rules, [current status](PROJECT-STATUS.md) for priorities and dated evidence, and the [catalog](docs/README.md) for canonical specifications and standards. Executable source/configuration establishes implemented behavior; test and deployment evidence establish what has actually been verified. Reconcile contradictions rather than allowing stale prose to override code.

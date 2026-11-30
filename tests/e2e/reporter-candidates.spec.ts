@@ -132,6 +132,78 @@ test.describe('simple reporter workflow', () => {
     await expect(panel).toBeVisible();
   });
 
+  test('archives Source Monitor stories in place and preserves their sources and assignments', async ({ page, context }, testInfo) => {
+    await session(context);
+    const topic = `Source Monitor archive ${randomUUID()}`;
+    const source = await db.reporterMonitoredSource.create({ data: {
+      communityId, label: 'Archive test notices', sourceType: 'MUNICIPAL_AGENDA',
+      sourceFormat: 'HTML', url: 'https://county.example/archive-notices',
+    } });
+    const item = await db.reporterSourceIngestionItem.create({ data: {
+      monitoredSourceId: source.id, dedupeKey: randomUUID(), title: topic,
+      canonicalUrl: 'https://county.example/archive-hearing', excerpt: 'The county announced a public hearing.',
+    } });
+    const run = await db.reporterRun.create({ data: { communityId, topic, assignedToUserId: staffId } });
+    const candidate = await db.reporterStoryCandidate.create({ data: {
+      communityId, title: topic, signalLevel: 'LIKELY', score: 100,
+      latestSourceAt: new Date(), sourceCount: 1, itemCount: 1,
+      candidateItems: { create: { ingestionItemId: item.id } },
+    } });
+    await page.goto('/admin/reporter/sources');
+    const card = page.locator(`[id="candidate-${candidate.id}"]`);
+    const archive = card.getByRole('button', { name: 'Archive story', exact: true });
+    const endpoint = `**/api/admin/reporter/story-candidates/${candidate.id}/dismiss`;
+    let finishFailure!: () => void;
+    const pending = new Promise<void>((resolve) => { finishFailure = resolve; });
+    await page.route(endpoint, async (route) => {
+      await pending;
+      await route.fulfill({ status: 500, json: { error: 'Archive unavailable. Please try again.' } });
+    });
+    await archive.click();
+    await expect(archive).toBeDisabled();
+    await expect(card.getByRole('button', { name: 'Create Run From Candidate' })).toBeDisabled();
+    finishFailure();
+    await expect(card.getByRole('alert')).toHaveText('Archive unavailable. Please try again.');
+    await expect(archive).toBeEnabled();
+    expect((await db.reporterStoryCandidate.findUniqueOrThrow({ where: { id: candidate.id } })).dismissedAt).toBeNull();
+    await page.unroute(endpoint);
+    // An assigned candidate can also be cleared without archiving its assignment.
+    await db.reporterStoryCandidate.update({ where: { id: candidate.id }, data: { linkedReporterRunId: run.id } });
+    await page.reload();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(archive).toBeVisible();
+      await expect.poll(async () => {
+        const bounds = await archive.boundingBox();
+        return !!bounds && bounds.x >= 0 && bounds.x + bounds.width <= width;
+      }).toBe(true);
+      const title = card.getByText(topic, { exact: true }).first();
+      expect((await title.boundingBox())!.width).toBeGreaterThan(200);
+      await archive.focus();
+      await expect(archive).toBeFocused();
+      await archive.hover();
+      await expect(page.getByRole('tooltip')).toContainText('Sources and assigned stories are kept.');
+      await card.screenshot({ path: testInfo.outputPath(`source-monitor-archive-${width}.png`) });
+    }
+    await archive.press('Enter');
+    await expect(card).toHaveCount(0);
+    await expect(page.getByRole('status')).toContainText(`Archived “${topic}”`);
+    await expect(page.getByRole('button', { name: 'Refresh Candidates' })).toBeFocused();
+    const saved = await db.reporterStoryCandidate.findUniqueOrThrow({ where: { id: candidate.id }, include: { candidateItems: true } });
+    expect(saved.dismissedAt).not.toBeNull();
+    expect(saved.isActive).toBe(false);
+    expect(saved.linkedReporterRunId).toBe(run.id);
+    expect(saved.candidateItems).toHaveLength(1);
+    expect(await db.reporterRun.count({ where: { id: run.id, status: { not: 'ARCHIVED' } } })).toBe(1);
+    expect(await db.reporterSourceIngestionItem.count({ where: { id: item.id } })).toBe(1);
+    await page.getByRole('button', { name: 'Refresh Candidates' }).click();
+    await expect(page.getByRole('button', { name: 'Refresh Candidates' })).toBeEnabled();
+    await page.reload();
+    await expect(card).toHaveCount(0);
+    await page.goto('/admin/reporter?section=candidates');
+    await expect(page.getByRole('row').filter({ hasText: topic })).toHaveCount(0);
+  });
+
   test('keeps candidate rows compact and dismisses leads durably without removing assigned stories', async ({ page, context }, testInfo) => {
     await session(context);
     const topic = `Candidate dismissal ${randomUUID()}`;

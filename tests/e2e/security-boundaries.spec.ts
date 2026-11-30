@@ -42,6 +42,30 @@ test('rejects foreign and opaque mutation origins with a valid session', async (
   }
 });
 
+test('concurrent conversions persist exactly one unpublished article', async ({ page }) => {
+  const run = await db.reporterRun.create({data:{communityId,createdByUserId:userId,topic:'Concurrent conversion',status:'DRAFT_CREATED',drafts:{create:{draftType:'ARTICLE_DRAFT',headline:`Concurrent ${randomUUID()}`,body:'A deterministic test article.',modelProvider:'fixture'}}}});
+  const results = await Promise.all([1,2].map(()=>page.request.post(`/api/reporter/runs/${run.id}/convert-to-article`)));
+  expect(results.filter(r=>r.status()===201)).toHaveLength(1);
+  expect(results.every(r=>[201,400,409].includes(r.status()))).toBe(true);
+  const articles = await db.article.findMany({where:{communityId}});
+  expect(articles).toHaveLength(1);
+  expect(articles[0].status).toBe('DRAFT');
+  expect(articles[0].publishedAt).toBeNull();
+  expect((await db.reporterRun.findUniqueOrThrow({where:{id:run.id}})).linkedArticleId).toBe(articles[0].id);
+});
+
+test('categories exclude foreign tenant records and spoofed tenant headers', async ({page}) => {
+  const foreign = await db.community.create({data:{name:'Foreign categories',slug:`foreign-${randomUUID()}`}});
+  try {
+    await db.category.create({data:{communityId:foreign.id,name:'Private foreign category',slug:'foreign-category'}});
+    const response = await page.request.get('/api/categories',{headers:{'x-community-id':foreign.id,'x-community-domain':'attacker.test'}});
+    expect(response.status()).toBe(200);
+    const payload = await response.json();
+    expect(JSON.stringify(payload)).toContain('own-category');
+    expect(JSON.stringify(payload)).not.toContain('foreign-category');
+  } finally { await db.community.delete({where:{id:foreign.id}}); }
+});
+
 test('deleted accounts cannot reuse their JWT', async ({ page }) => {
   await db.user.delete({where:{id:userId}});
   await page.goto('/admin/reporter');

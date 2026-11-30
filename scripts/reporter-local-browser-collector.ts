@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { collectInstitutionalBrowserItems } from '../src/lib/reporter/institutional-browser-collector';
 import {
   type BrowserCollectedItem,
   mergeBrowserCollectedDetail,
@@ -229,6 +230,9 @@ async function extractItemsFromPage(sourceUrl: string, config: ParsedArgs): Prom
     } else if (config.waitMs > 0) {
       await page.waitForTimeout(config.waitMs);
     }
+
+    const institutionalItems = await collectInstitutionalBrowserItems(page, sourceUrl, config.publisher || null);
+    if (institutionalItems) return institutionalItems;
 
     const sourceFamily = detectBrowserCollectorSourceFamily(sourceUrl);
 

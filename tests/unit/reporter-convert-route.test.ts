@@ -59,11 +59,7 @@ describe('reporter convert-to-article route', () => {
       slug: 'bridge-closure-disrupts-morning-traffic',
       status: 'DRAFT',
     });
-    (prismaMock.reporterRun.update as any).mockResolvedValue({
-      id: 'run-1',
-      linkedArticleId: 'article-1',
-      status: 'CONVERTED_TO_ARTICLE',
-    });
+    (prismaMock.reporterRun.updateMany as any).mockResolvedValue({ count: 1 });
     (prismaMock.reporterDraft.update as any).mockResolvedValue({
       id: 'draft-1',
       status: 'CONVERTED_TO_ARTICLE',
@@ -88,8 +84,8 @@ describe('reporter convert-to-article route', () => {
         }),
       })
     );
-    expect(prismaMock.reporterRun.update).toHaveBeenCalledWith({
-      where: { id: 'run-1' },
+    expect(prismaMock.reporterRun.updateMany).toHaveBeenCalledWith({
+      where: { id: 'run-1', communityId: 'community-1', linkedArticleId: null },
       data: {
         linkedArticleId: 'article-1',
         status: 'CONVERTED_TO_ARTICLE',
@@ -124,6 +120,14 @@ describe('reporter convert-to-article route', () => {
     const response = await POST(buildRequest(), { params: Promise.resolve({ id: 'run-1' }) });
     expect(response.status).toBe(400);
     expect(prismaMock.article.create).not.toHaveBeenCalled();
+  });
+
+  it('rolls back when another conversion already claimed the run', async () => {
+    (prismaMock.reporterRun.updateMany as any).mockResolvedValue({ count: 0 });
+    const response = await POST(buildRequest(), { params: Promise.resolve({ id: 'run-1' }) });
+    expect(response.status).toBe(409);
+    expect(prismaMock.reporterDraft.update).not.toHaveBeenCalled();
+    expect(logActivityMock).not.toHaveBeenCalled();
   });
 
   it('rejects conversion without permission', async () => {

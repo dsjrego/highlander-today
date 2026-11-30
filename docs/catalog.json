@@ -1,0 +1,587 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "path": "docs/architecture/ADMIN-CONTENT-REFERENCE-PLAN.md",
+      "role": "architecture",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ADMIN-CONTENT-REFERENCE-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/standards/design/ADMIN-DESIGN-GUIDELINES.md",
+      "role": "design-standard",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ADMIN-DESIGN-GUIDELINES.md",
+      "compatibilityEntrypoint": "ADMIN-DESIGN-GUIDELINES.md"
+    },
+    {
+      "path": "docs/standards/design/ADMIN-LIST-DESIGN.md",
+      "role": "design-standard",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ADMIN-LIST-DESIGN.md",
+      "compatibilityEntrypoint": "ADMIN-LIST-DESIGN.md"
+    },
+    {
+      "path": "docs/product/community/ARTICLE-LICENSING-MARKETPLACE-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ARTICLE-LICENSING-MARKETPLACE-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/ARTICLE-SOURCING-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ARTICLE-SOURCING-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/CAPITAL-PLAN.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "CAPITAL-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/CATEGORY-TAXONOMY-MIGRATION-PLAN.md",
+      "role": "architecture",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "CATEGORY-TAXONOMY-MIGRATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/COMMUNITY-ANCHORING-LAUNCH-STRATEGY.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "COMMUNITY-ANCHORING-LAUNCH-STRATEGY.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/COMMUNITY-SECTION-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "COMMUNITY-SECTION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/CONTENT-ANALYTICS-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "CONTENT-ANALYTICS-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/DESIGN-SYSTEM-ARCHITECTURE.md",
+      "role": "architecture",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "DESIGN-SYSTEM-ARCHITECTURE.md",
+      "compatibilityEntrypoint": "DESIGN-SYSTEM-ARCHITECTURE.md"
+    },
+    {
+      "path": "docs/product/organizations/DIRECTORY-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "DIRECTORY-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/DONATIONS-TRANSPARENCY-PLAN.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "DONATIONS-TRANSPARENCY-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/food-gardening/FOOD-RECIPE-GROCERY-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "FOOD-RECIPE-GROCERY-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/food-gardening/FOOD-RECIPE-IMPLEMENTATION-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "FOOD-RECIPE-IMPLEMENTATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/food-gardening/GARDENING-IMPLEMENTATION-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "GARDENING-IMPLEMENTATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/food-gardening/GARDENING-MERCHANTS-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "GARDENING-MERCHANTS-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/GRANT-STRATEGY.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "GRANT-STRATEGY.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/HISTORICAL-EVENTS-SYSTEM-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "HISTORICAL-EVENTS-SYSTEM-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/INVITATION-EMAIL-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "INVITATION-EMAIL-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/LOCAL-CREATOR-NETWORK-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "LOCAL-CREATOR-NETWORK-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/memoriam/MEMORIAM-LAUNCH-READINESS.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "MEMORIAM-LAUNCH-READINESS.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/memoriam/MEMORIAM-MIGRATION.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "MEMORIAM-MIGRATION.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/memoriam/MEMORIAM-STRATEGY.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "MEMORIAM-STRATEGY.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/MESSAGING-IM-SYSTEM-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "MESSAGING-IM-SYSTEM-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/MONETIZATION-PLAN.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "MONETIZATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/memoriam/OBITUARIES-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "OBITUARIES-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/organizations/ORGANIZATION-FORMS-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ORGANIZATION-FORMS-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/organizations/ORGANIZATION-INBOX-CRM-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ORGANIZATION-INBOX-CRM-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/organizations/ORGANIZATION-PROFILE-PHASE-1-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ORGANIZATION-PROFILE-PHASE-1-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/organizations/ORGANIZATION-SITE-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "ORGANIZATION-SITE-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/PATTON-YOUTH-FAMILY-STRATEGY.md",
+      "role": "strategy",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "PATTON-YOUTH-FAMILY-STRATEGY.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/PLACE-COVERAGE-IMPLEMENTATION-PLAN.md",
+      "role": "architecture",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "PLACE-COVERAGE-IMPLEMENTATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/PLACE-COVERAGE-PLAN.md",
+      "role": "architecture",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "PLACE-COVERAGE-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/history/PROJECT-STATUS-REFERENCE.md",
+      "role": "history",
+      "status": "historical",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "PROJECT-STATUS-REFERENCE.md",
+      "compatibilityEntrypoint": "PROJECT-STATUS-REFERENCE.md"
+    },
+    {
+      "path": "docs/product/community/QUALIFIED-INTEREST-MARKETPLACE-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "QUALIFIED-INTEREST-MARKETPLACE-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-AGENT-IMPLEMENTATION-PLAN.md",
+      "role": "specification",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-AGENT-IMPLEMENTATION-PLAN.md",
+      "compatibilityEntrypoint": "REPORTER-AGENT-IMPLEMENTATION-PLAN.md"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-AGENT-MATURITY-REQUIREMENTS.md",
+      "role": "specification",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-AGENT-MATURITY-REQUIREMENTS.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md",
+      "role": "specification",
+      "status": "historical",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md",
+      "compatibilityEntrypoint": "REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-AGENT-PHASE-1-SPEC.md",
+      "role": "specification",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-AGENT-PHASE-1-SPEC.md",
+      "compatibilityEntrypoint": "REPORTER-AGENT-PHASE-1-SPEC.md"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md",
+      "role": "specification",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md",
+      "compatibilityEntrypoint": "REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-DAILY-COVERAGE-ROADMAP.md",
+      "role": "specification",
+      "status": "historical",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-DAILY-COVERAGE-ROADMAP.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-INTERVIEW-AGENT-PLAN.md",
+      "role": "specification",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-INTERVIEW-AGENT-PLAN.md",
+      "compatibilityEntrypoint": "REPORTER-INTERVIEW-AGENT-PLAN.md"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-USER-MANUAL.md",
+      "role": "manual",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-USER-MANUAL.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/SIVICOS-PLATFORM-VISION.md",
+      "role": "strategy",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "SIVICOS-PLATFORM-VISION.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/STRATEGIC-DECISIONS.md",
+      "role": "strategy",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "STRATEGIC-DECISIONS.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/TENANT-THEMING-ARCHITECTURE.md",
+      "role": "architecture",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "TENANT-THEMING-ARCHITECTURE.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/architecture/TENANT-THEMING-IMPLEMENTATION-PLAN.md",
+      "role": "architecture",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "TENANT-THEMING-IMPLEMENTATION-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/strategy/TRUST-PRINCIPLES.md",
+      "role": "strategy",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "TRUST-PRINCIPLES.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/product/community/USER-SUBSCRIPTIONS-PLAN.md",
+      "role": "domain-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "USER-SUBSCRIPTIONS-PLAN.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/operations/VERCEL.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "VERCEL.md",
+      "compatibilityEntrypoint": "VERCEL.md"
+    },
+    {
+      "path": "docs/standards/design/WORKSPACE-ADMIN-SURFACE-MIGRATION.md",
+      "role": "implementation-plan",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "WORKSPACE-ADMIN-SURFACE-MIGRATION.md",
+      "compatibilityEntrypoint": "WORKSPACE-ADMIN-SURFACE-MIGRATION.md"
+    },
+    {
+      "path": "docs/archive/archived_REPORTER-SPEC.md",
+      "role": "superseded-specification",
+      "status": "historical",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "archived_REPORTER-SPEC.md",
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/history/status-through-session-219.md",
+      "role": "history",
+      "status": "historical",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/architecture/system-map.md",
+      "role": "architecture",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/decisions/0001-project-organization.md",
+      "role": "decision",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/operations/leadership-standup.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-11-12"
+    },
+    {
+      "path": "docs/operations/standup-actions.md",
+      "role": "operating-record",
+      "status": "current",
+      "reviewedAt": "2026-11-12"
+    },
+    {
+      "path": "docs/operations/database.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/operations/release-and-recovery.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/operations/testing.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/reviews/2026-10-11-organization-implementation.md",
+      "role": "review",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/reviews/2026-10-11-project-organization.md",
+      "role": "review",
+      "status": "historical",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/standards/documentation.md",
+      "role": "standard",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/standards/engineering.md",
+      "role": "standard",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/strategy/community-charter.md",
+      "role": "strategy",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/README.md",
+      "role": "index",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/operations/contributing.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/decisions/README.md",
+      "role": "index",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/product/reporter/REPORTER-USER-MANUAL.html",
+      "role": "manual",
+      "status": "reference",
+      "reviewedAt": "2026-10-11",
+      "previousPath": "REPORTER-USER-MANUAL.html",
+      "compatibilityEntrypoint": "REPORTER-USER-MANUAL.html"
+    },
+    {
+      "path": "docs/reviews/2026-10-11-hardening.md",
+      "role": "review",
+      "status": "current",
+      "reviewedAt": "2026-10-11"
+    },
+    {
+      "path": "docs/decisions/0002-current-request-authority.md",
+      "role": "decision",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/reviews/2026-10-11-security-accessibility.md",
+      "role": "assessment",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/reviews/2026-10-11-asvs-inventory.csv",
+      "role": "assessment-inventory",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/reviews/2026-10-11-news-source-audit.md",
+      "role": "assessment",
+      "status": "current",
+      "reviewedAt": "2026-10-11",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/decisions/0003-story-dates-and-locations.md",
+      "role": "decision",
+      "status": "current",
+      "reviewedAt": "2026-10-13",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
+      "path": "docs/operations/reporter-collection-probe.md",
+      "role": "runbook",
+      "status": "current",
+      "reviewedAt": "2026-10-13",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    }
+  ]
+}

@@ -225,6 +225,7 @@ export default async function AdminReporterSourcesPage() {
             reporterRuns={reporterRuns}
             tenantKeywordsText={tenantKeywordSetting?.value || ''}
             storyCandidates={storyCandidates}
+            canArchiveCandidates={checkPermission(userRole, 'reporter:edit')}
             dailyCoverageDesk={dailyCoverageDesk}
             eventLocations={locations}
             eventOrganizations={organizations}

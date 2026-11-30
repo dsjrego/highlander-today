@@ -2,9 +2,10 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Plus, RefreshCcw } from 'lucide-react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { Archive, Plus, RefreshCcw } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { CrudActionButton } from '@/components/shared/CrudAction';
 import { AdminChip } from '@/components/admin/AdminChip';
 import { AdminDrawer } from '@/components/admin/AdminDrawer';
 import { AdminFilterBar } from '@/components/admin/AdminFilterBar';
@@ -98,6 +99,7 @@ interface ReporterMonitoredSourcesClientProps {
   }>;
   tenantKeywordsText: string;
   storyCandidates: ReporterStoryCandidateView[];
+  canArchiveCandidates: boolean;
   dailyCoverageDesk: ReporterDailyCoverageDeskView;
   eventLocations: Array<{
     id: string;
@@ -605,6 +607,7 @@ export default function ReporterMonitoredSourcesClient({
   reporterRuns,
   tenantKeywordsText: initialTenantKeywordsText,
   storyCandidates,
+  canArchiveCandidates,
   dailyCoverageDesk,
   eventLocations,
   eventOrganizations,
@@ -632,6 +635,9 @@ export default function ReporterMonitoredSourcesClient({
   const [runningFetchSourceId, setRunningFetchSourceId] = useState<string | null>(null);
   const [runningDueSources, setRunningDueSources] = useState(false);
   const [refreshingCandidates, setRefreshingCandidates] = useState(false);
+  const [archivingCandidateId, setArchivingCandidateId] = useState<string | null>(null);
+  const [archiveError, setArchiveError] = useState<{ id: string; message: string } | null>(null);
+  const refreshCandidatesButtonRef = useRef<HTMLButtonElement>(null);
   const [candidateFilter, setCandidateFilter] = useState<CandidateFilterKey>('all');
   const [generatingCandidateAnalysisRunId, setGeneratingCandidateAnalysisRunId] = useState<string | null>(null);
   const [runningCandidateTriageRunId, setRunningCandidateTriageRunId] = useState<string | null>(null);
@@ -1200,7 +1206,35 @@ export default function ReporterMonitoredSourcesClient({
     }
   }
 
+  async function handleArchiveCandidate(packet: ReporterStoryCandidateView) {
+    setArchivingCandidateId(packet.id);
+    setArchiveError(null);
+    setNotice('');
+
+    try {
+      const response = await fetch(`/api/admin/reporter/story-candidates/${packet.id}/dismiss`, {
+        method: 'POST',
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to archive story. Please try again.');
+
+      setCandidateRows((current) => current.filter((candidate) => candidate.id !== packet.id));
+      setNotice(`Archived “${packet.title}”. Sources and assigned stories are kept.`);
+      refreshCandidatesButtonRef.current?.focus();
+    } catch (archiveFailure) {
+      setArchiveError({
+        id: packet.id,
+        message: archiveFailure instanceof Error
+          ? archiveFailure.message
+          : 'Unable to archive story. Please try again.',
+      });
+    } finally {
+      setArchivingCandidateId(null);
+    }
+  }
+
   async function handleRefreshStoryCandidates() {
+    if (archivingCandidateId) return;
     setRefreshingCandidates(true);
     setError('');
     setNotice('');
@@ -1715,7 +1749,7 @@ export default function ReporterMonitoredSourcesClient({
 
       {error ? <div className="admin-list-error">{error}</div> : null}
       {notice ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {notice}
         </div>
       ) : null}
@@ -2133,6 +2167,7 @@ export default function ReporterMonitoredSourcesClient({
             <button
               type="button"
               className="page-header-action"
+              ref={refreshCandidatesButtonRef}
               onClick={() => void handleRefreshStoryCandidates()}
               disabled={refreshingCandidates}
             >
@@ -2144,7 +2179,7 @@ export default function ReporterMonitoredSourcesClient({
 
         {candidateRows.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-sky-100 bg-white px-4 py-4 text-sm text-slate-600">
-            No durable story candidates have been materialized yet for this tenant.
+            No active story candidates. Refresh Candidates to check recent source items. Archived stories stay hidden.
           </div>
         ) : (
           <>
@@ -2267,7 +2302,7 @@ export default function ReporterMonitoredSourcesClient({
                   const secondaryAction = linkedRunSecondaryAction(packet);
 
                   return (
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="text-base font-bold text-slate-950">{packet.title}</div>
                     <div className="mt-1 text-xs text-slate-500">
@@ -2430,7 +2465,7 @@ export default function ReporterMonitoredSourcesClient({
                       </div>
                     ) : null}
                   </div>
-                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
                     {(packet.eventExtraction || packet.canSeedDraftEvent) &&
                     packet.createdEvents.length === 0 ? (
                       <button
@@ -2485,11 +2520,29 @@ export default function ReporterMonitoredSourcesClient({
                         type="button"
                         className="inline-flex h-9 items-center justify-center rounded-full border border-sky-300 bg-sky-50 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-700 shadow-sm transition hover:border-sky-600 hover:bg-sky-100 hover:text-sky-800 disabled:cursor-not-allowed disabled:opacity-50"
                         onClick={() => void handleCreateReporterRunFromPacket(packet)}
-                        disabled={creatingRunPacketId === packet.id}
+                        disabled={creatingRunPacketId === packet.id || archivingCandidateId === packet.id}
                       >
                         {creatingRunPacketId === packet.id ? 'Creating…' : linkedRunActionLabel(packet)}
                       </button>
                     )}
+                    {canArchiveCandidates ? (
+                      <CrudActionButton
+                        type="button"
+                        variant="inline"
+                        icon={Archive}
+                        label="Archive story"
+                        title="Archive story. Sources and assigned stories are kept."
+                        disabled={!!archivingCandidateId || refreshingCandidates || creatingRunPacketId === packet.id}
+                        aria-busy={archivingCandidateId === packet.id}
+                        onClick={() => void handleArchiveCandidate(packet)}
+                      />
+                    ) : null}
+                    {archivingCandidateId === packet.id ? (
+                      <span role="status" className="sr-only">Archiving story…</span>
+                    ) : null}
+                    {archiveError?.id === packet.id ? (
+                      <p role="alert" className="admin-list-error basis-full">{archiveError.message}</p>
+                    ) : null}
                   </div>
                 </div>
                   );

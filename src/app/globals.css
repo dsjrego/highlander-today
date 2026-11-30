@@ -3771,6 +3771,10 @@ h6 {
   color: var(--color-neutral-900);
 }
 
+.app-footer .app-footer-heading {
+  color: var(--masthead-title);
+}
+
 h1 {
   font-size: 2.25rem;
   letter-spacing: -0.02em;

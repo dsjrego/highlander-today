@@ -1,0 +1,60 @@
+# Project organization assessment
+
+Date: 2026-10-11. Status: assessment complete; remediation proposed, not implemented.
+
+## Scope and standard
+
+The owner wants Highlander Today organized as a flagship project and requires useful knowledge to be persisted after each query/comment. This review examines repository structure and sampled implementation/configuration; it does not certify production readiness or repeat earlier test/deployment results. Existing uncommitted changes are preserved.
+
+A flagship repository should let a new contributor reliably find current priorities, canonical decisions, subsystem boundaries, operating instructions, and verification evidence. Documentation and executable configuration should agree. Important workflows should have checks appropriate to their risk.
+
+## Evidence captured after inventory
+
+- `git ls-files` reported 608 tracked files before this review was added, including 57 root Markdown documents. There was no tracked `docs/` hierarchy. Plans, strategy, historical checklists, manuals, and an explicitly archived reporter spec coexist at the root.
+- `AGENTS.md` is the sole discovered repo-level agent guide and already provides useful architectural, tenant, moderation, design, and verification rules. Its durability rule now requires incremental capture rather than end-of-task capture.
+- `PROJECT-STATUS.md` mixes current state with historical sessions. For example, session 192 says scheduled fetching/candidate ranking/orchestration do not exist yet, while sessions 217–218 describe their later implementation. Historical claims need interpretation before use.
+- `README.md` currently says Next.js 14, Node 18+/npm 9+, `isomorphic-dompurify`, and no committed migration history. `package.json` specifies Next.js 15, Node >=22.13.0/npm >=10, and `sanitize-html`; committed Prisma migrations exist. These are verified contradictions, not speculative cleanup preferences.
+- `.github/workflows/ci.yml` explicitly selects Node 18, conflicting with the package engine requirement. Its gate includes install, Prisma generation, lint, unit tests, typecheck, and a production build. This review has not run CI or established its current result.
+- Source organization has recognizable App Router, shared component, and library boundaries: 288 tracked files under `src/app/`, 67 under `src/components/`, and 107 under `src/lib/`. Reporter, analytics, theme, and security have dedicated library folders; 48 library files remain directly under `src/lib/`.
+- Large tracked files include `src/app/globals.css` (3,734 lines), reporter source management (3,429), reporter run detail (3,104), organization detail editor (1,892), reporter daily coverage (1,554), public-source fetcher (1,493), and story candidates (1,346). Size identifies review candidates; it does not by itself prove faulty architecture.
+- There are 48 tracked unit-test files under `tests/unit/` and three additional untracked reporter test files visible in the existing worktree. Package scripts advertise integration and end-to-end suites; no corresponding tracked directories were present in the inventory.
+- Production access was successfully verified earlier on this date and is recorded in `PROJECT-STATUS.md`. Retrieval currently depends on operator shell configuration and an older PostgreSQL client's endpoint workaround. That access path is documented but remains operator-specific.
+
+## Evidence captured after configuration and boundary inspection
+
+- `.nvmrc` pins Node 22.23.2. Both Docker build and runtime stages use `node:18-alpine`, adding a second executable runtime mismatch beyond CI. Vercel's actual configured runtime was not inspected; this is not a claim that production runs Node 18.
+- `jest.config.ts` sets `passWithNoTests: true`. Combined with advertised integration/e2e commands and absent test directories, empty suites can appear successful. Existing unit tests remain useful: the sampled daily-coverage orchestrator test checks composition and arguments with mocked fetch/candidate/coverage services, rather than exercising a real database/browser pipeline.
+- CI runs unit tests but defines neither a Postgres service nor an integration/e2e step. No claim is made about the current unit-test pass count, browser behavior, or deployed health.
+- TypeScript enables strict mode and unused-variable checks. Shared Prisma access is centralized in `src/lib/db.ts`; `src/lib/tenant.ts` explicitly resolves active tenant-domain records before legacy community domains and returns null for unmatched nonlocal hosts. These are substantive structural strengths.
+- `CLAUDE.md` delegates to `AGENTS.md`, reducing duplicated agent instructions. [STRATEGIC-DECISIONS.md](../strategy/STRATEGIC-DECISIONS.md) already exists as a canonical guardrails document, including complete loops, local legitimacy, and anchoring before broad promotion. The issue is navigation and freshness, not absence of strategy.
+- Migration history and baseline instructions exist under `prisma/migrations/`, including backup/diff cautions. README still directs production rollout to `db:push`, so the supported production migration procedure is not communicated consistently. Actual production migration state was not inspected.
+- A health route exists at `src/app/api/health/route.ts` and Docker references it. Filename inventory did not identify dedicated recovery/incident runbooks, a contribution guide, or code ownership files; operational guidance does exist in [VERCEL.md](../operations/VERCEL.md) and project history. This limited inventory does not establish that backups or operational practices are absent.
+- Startup status is approximately 6,526 words and its historical reference approximately 14,733 words at this checkpoint. Session sequencing and embedded old boundaries make retrieval harder even though documentation is extensive.
+- Current conversation prioritizes a reliable content supply before Facebook advertising, with national/state/county coverage under consideration. Existing status also names workspace/admin migration as an active next step. A single current priority view should reconcile those threads without treating tentative coverage ideas as approved implementation requirements.
+- A static scan of tracked Markdown found 17 links containing operator-specific `/Users/...` paths and no unresolved relative file targets. Portability is a verified gap; broken relative links were not found by this scan. Heading anchors and code-formatted filename references were not checked.
+- [DESIGN-SYSTEM-ARCHITECTURE.md](../architecture/DESIGN-SYSTEM-ARCHITECTURE.md) defines shared structure, semantic classes, and tenant tokens; the sampled reporter client imports shared admin controls. However, `ReporterMonitoredSourcesClient.tsx` also contains story similarity/scoring helpers, source management, candidate actions, daily-goal state, and draft-event state in one module. `daily-coverage.ts` combines view mapping, scope policy, database persistence, run creation, draft generation, and selection. These are concrete responsibility boundaries to extract incrementally when working on those workflows, not a mandate to split files solely by line count.
+
+## Assessment
+
+Not yet at the requested flagship organization standard. The project has a coherent product identity and substantial reusable foundations, but current truth is not consistently separated from historical plans, and executable setup does not consistently match written guidance. A capable contributor still needs to reconcile contradictions and operator-specific knowledge before making reliable changes.
+
+The strongest foundations are the single agent-guide entrypoint, explicit trust/tenant/editorial boundaries, canonical schema and shared database client, domain library folders, shared design vocabulary, strategic guardrails, committed migrations, and meaningful unit coverage. Preserve these rather than replace the stack or reorganize for appearance.
+
+## Recommended repair order and acceptance criteria
+
+1. **Correct executable/documentation contradictions.** Align CI and Docker with the supported Node runtime; reconcile README stack and prerequisites with package/runtime configuration; make production migration guidance agree with committed migration history. Acceptance: a clean checkout has one supported setup/verification/migration path, with explicit local versus production distinctions. Run the appropriate code checks when these configuration changes are implemented; this review made no such changes.
+2. **Create a concise current project entrypoint and documentation map.** Keep `AGENTS.md` as stable rules, make `PROJECT-STATUS.md` a short current-state/priority/risk/handoff view, and move historical implementation claims to linked reference material. Introduce a `docs/` map grouping architecture, product/domain specs, operations, decisions, and archive. Give documents an explicit active/implemented/proposed/superseded status and verification date. Preserve links with compatibility stubs or a checked migration rather than bulk moving files blindly. Acceptance: a new contributor can find the canonical answer and distinguish planned, locally implemented, and deployed behavior without reading session history.
+3. **Make operations reproducible.** Document supported production access, environment selection, migration checks, deployment verification, rollback, and backup/restore procedures in focused runbooks. Replace dependence on personal shell helpers with explicit supported tooling where practical; document secret references without storing credentials. Acceptance: another authorized operator can repeat the workflow and identify the intended environment without rediscovery. The earlier database query verified access only, not recovery or deployed schema correctness.
+4. **Protect the critical product loop with appropriate verification.** Add genuine database integration coverage and a browser smoke path for source ingestion through candidate creation, draft production, editor review, and publication permissions. Include tenant isolation and rerun/idempotency checks. Stop treating an empty advertised suite as a successful verification result. Acceptance: CI distinguishes useful unit coverage from proven cross-component behavior, and missing suites fail visibly when required.
+5. **Improve domain boundaries during feature work.** Extract cohesive reporter policy, persistence, presentation, and workflow components from the largest mixed-responsibility modules. Maintain existing behavior and scope changes narrowly. Acceptance: a change to one workflow can be reviewed and tested without editing an unrelated large screen or service; no wholesale rewrite is required.
+6. **Give the active launch goal one measurable operating view.** Reconcile the owner's current content-before-advertising priority with older workspace priorities. Track source health, usable draft yield, last successful scheduled run, freshness of published coverage, editor workload, and unresolved failures before choosing promotion timing. Acceptance: content readiness is demonstrated by repeated operation, rather than inferred from feature completion. Cadence and coverage mix remain decisions to confirm with the owner.
+
+## Changes made in this review
+
+- Updated `AGENTS.md` to require durable capture immediately after user queries/comments and investigative batches, only when new useful knowledge exists.
+- Recorded findings incrementally here and linked them from `PROJECT-STATUS.md`.
+- Preserved pre-existing worktree changes. Did not move existing documents, change application/runtime/CI code, query production again, or run application tests.
+
+## Verification
+
+Static repository inventory, configuration/document comparison, representative code/test inspection, and a Markdown file-target scan. `git diff --check` passed on 2026-10-11 after the assessment and instruction updates. This is not a full security, architecture, production health, recovery, or test-suite audit.

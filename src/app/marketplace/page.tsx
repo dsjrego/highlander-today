@@ -497,10 +497,11 @@ export default function MarketplacePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label htmlFor="listing-type" className="block text-sm font-semibold text-gray-700 mb-2">
               Listing Type
             </label>
             <select
+              id="listing-type"
               value={selectedType}
               onChange={(event) =>
                 setSelectedType(event.target.value as "ALL" | keyof typeof LISTING_TYPE_LABELS)

@@ -40,7 +40,7 @@ export default function ProfileWorkspaceSidebar({
       <nav className="flex-1 space-y-5 px-3 py-5" aria-label="Workspace navigation">
         {sections.map((section) => (
           <div key={section.title} className="space-y-2">
-            <div className="px-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/35">
+            <div className="px-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">
               {section.title}
             </div>
             <div className="space-y-1">

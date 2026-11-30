@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { isCloudflareR2Configured, processImage, uploadFile } from '@/lib/upload';
+import { readBoundedFormData, UploadBodyTooLarge } from '@/lib/bounded-form-data';
 import { consumeRateLimit } from '@/lib/rate-limit';
 
 /**
@@ -32,11 +33,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const formData = await request.formData();
-    const file = formData.get('file') as File;
-    const context = (formData.get('context') as string) || 'general';
+    const formData = await readBoundedFormData(request, 6 * 1024 * 1024);
+    const file = formData.get('file');
+    const rawContext = formData.get('context');
+    const context = typeof rawContext === 'string' ? rawContext : 'general';
 
-    if (!file) {
+    if (!file || typeof file === 'string') {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
@@ -129,6 +131,9 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof UploadBodyTooLarge) {
+      return NextResponse.json({ error: 'Upload body exceeds 6MB limit' }, { status: 413 });
+    }
     console.error('Error uploading file:', error);
     return NextResponse.json(
       { error: 'Failed to upload file' },

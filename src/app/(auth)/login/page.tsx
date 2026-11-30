@@ -252,17 +252,18 @@ export default function LoginPage() {
           {activeTab === "sign-in" ? (
             <>
               {signInError && (
-                <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {signInError}
                 </div>
               )}
 
               <form onSubmit={handleSignInSubmit} className="space-y-4">
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                  <label htmlFor="sign-in-email" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                     Email
                   </label>
                   <input
+                    id="sign-in-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -273,11 +274,12 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                  <label htmlFor="sign-in-password" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                     Password
                   </label>
                   <div className="relative">
                     <input
+                    id="sign-in-password"
                       type={showSignInPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -305,7 +307,7 @@ export default function LoginPage() {
           ) : (
             <>
               {registerError && (
-                <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                   {registerError}
                 </div>
               )}
@@ -313,10 +315,11 @@ export default function LoginPage() {
               <form onSubmit={handleRegisterSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                    <label htmlFor="register-first-name" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                       First Name
                     </label>
                     <input
+                    id="register-first-name"
                       type="text"
                       name="firstName"
                       value={registerForm.firstName}
@@ -327,10 +330,11 @@ export default function LoginPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                    <label htmlFor="register-last-name" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                       Last Name
                     </label>
                     <input
+                    id="register-last-name"
                       type="text"
                       name="lastName"
                       value={registerForm.lastName}
@@ -343,10 +347,11 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                  <label htmlFor="register-email" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                     Email
                   </label>
                   <input
+                    id="register-email"
                     type="email"
                     name="email"
                     value={registerForm.email}
@@ -359,11 +364,12 @@ export default function LoginPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                    <label htmlFor="register-password" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                       Password
                     </label>
                     <div className="relative">
                       <input
+                    id="register-password"
                         type={showRegisterPassword ? "text" : "password"}
                         name="password"
                         value={registerForm.password}
@@ -380,11 +386,12 @@ export default function LoginPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                    <label htmlFor="register-confirm-password" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                       Confirm Password
                     </label>
                     <div className="relative">
                       <input
+                    id="register-confirm-password"
                         type={showRegisterConfirmPassword ? "text" : "password"}
                         name="confirmPassword"
                         value={registerForm.confirmPassword}
@@ -403,10 +410,11 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                  <label htmlFor="register-date-of-birth" className="mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
                     Date of Birth
                   </label>
                   <input
+                    id="register-date-of-birth"
                     type="date"
                     name="dateOfBirth"
                     value={registerForm.dateOfBirth}

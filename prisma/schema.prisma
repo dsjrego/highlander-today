@@ -1531,14 +1531,15 @@ model ReporterDailyCoverageItem {
   createdAt                       DateTime @default(now())
   updatedAt                       DateTime @updatedAt
 
-  decision       ReporterDailyCoverageDecision @relation(fields: [reporterDailyCoverageDecisionId], references: [id], onDelete: Cascade)
+  decision       ReporterDailyCoverageDecision @relation(fields: [reporterDailyCoverageDecisionId], references: [id], onDelete: Cascade, map: "reporter_daily_coverage_items_reporterDailyCoverageDec_fkey")
   storyCandidate ReporterStoryCandidate        @relation(fields: [reporterStoryCandidateId], references: [id], onDelete: Cascade)
   reporterRun    ReporterRun?                   @relation(fields: [reporterRunId], references: [id], onDelete: SetNull)
   analysisDraft  ReporterDraft?                 @relation("reporterDailyCoverageItemAnalysisDraft", fields: [analysisDraftId], references: [id], onDelete: SetNull)
   articleDraft   ReporterDraft?                 @relation("reporterDailyCoverageItemArticleDraft", fields: [articleDraftId], references: [id], onDelete: SetNull)
 
-  @@unique([reporterDailyCoverageDecisionId, reporterStoryCandidateId])
-  @@index([reporterDailyCoverageDecisionId, rank])
+  // Preserve the physical names in the committed morning-slate migration.
+  @@unique([reporterDailyCoverageDecisionId, reporterStoryCandidateId], map: "reporter_daily_coverage_items_reporterDailyCoverageDec_key")
+  @@index([reporterDailyCoverageDecisionId, rank], map: "reporter_daily_coverage_items_reporterDailyCoverageDec_rank_idx")
   @@index([reporterStoryCandidateId])
   @@index([reporterRunId])
   @@index([analysisDraftId])

@@ -197,7 +197,7 @@ export function buildAuthOptions(): NextAuthOptions {
         }
 
         if (account.provider === 'google') {
-          if (!profile?.email) {
+          if (!profile?.email || (profile as { email_verified?: boolean }).email_verified !== true) {
             return false;
           }
 
@@ -241,6 +241,7 @@ export function buildAuthOptions(): NextAuthOptions {
 
           const dbUser = await getUserCompletionState(user.id);
 
+          if (!dbUser) return {};
           if (dbUser) {
             token.trust_level = dbUser.trustLevel;
             token.role = dbUser.role;
@@ -252,6 +253,7 @@ export function buildAuthOptions(): NextAuthOptions {
         } else if (typeof token.id === 'string') {
           const dbUser = await getUserCompletionState(token.id);
 
+          if (!dbUser) return {};
           if (dbUser) {
             token.trust_level = dbUser.trustLevel;
             token.role = dbUser.role;

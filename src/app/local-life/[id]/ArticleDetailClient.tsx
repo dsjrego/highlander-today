@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Bookmark, BookmarkCheck, Printer, Share2 } from 'lucide-react';
 import { CommentThread, type ThreadComment } from '@/components/articles/CommentThread';
 import UserAvatar from '@/components/shared/UserAvatar';
+import { sanitizeArticleHtml } from '@/lib/sanitize';
 import { getArticleUiImageUrl } from '@/lib/article-images';
 import { trackAnalyticsEvent } from '@/lib/analytics/client';
 import type { ContentReactionType } from '@/lib/analytics/types';
@@ -544,7 +545,7 @@ export default function ArticleDetailClient({ articleId }: ArticleDetailClientPr
         <div
           className={`article-card-content article-reading-content ${!article.body.includes('editorial-') ? 'article-reading-dropcap' : 'editorial-article-body'}`}
           style={{ ['--article-reading-size' as string]: `${readingSize}px` }}
-          dangerouslySetInnerHTML={{ __html: article.body }}
+          dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.body) }}
         />
 
         {article.tags.length > 0 ? (

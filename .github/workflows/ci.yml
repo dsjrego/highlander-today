@@ -10,14 +10,29 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      TZ: America/New_York
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/highlander_today?connect_timeout=10&sslmode=disable
+      NEXT_TELEMETRY_DISABLED: '1'
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/highlander_today_test?connect_timeout=10&sslmode=disable
+      HIGHLANDER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/highlander_today_test?connect_timeout=10&sslmode=disable
       NEXTAUTH_SECRET: ci-placeholder-secret
       NEXTAUTH_URL: http://localhost:3000
       GOOGLE_CLIENT_ID: ci-google-client-id
       GOOGLE_CLIENT_SECRET: ci-google-client-secret
       FACEBOOK_CLIENT_ID: ci-facebook-client-id
       FACEBOOK_CLIENT_SECRET: ci-facebook-client-secret
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: highlander_today_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d highlander_today_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,8 +46,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
       - name: Generate Prisma client
         run: npm run db:generate
+
+      - name: Repository standards
+        run: npm run check:standards
+
+      - name: Apply migrations to isolated database
+        run: npm run db:migrate:deploy
+
+      - name: Verify migrated schema matches Prisma
+        run: npx prisma migrate diff --from-url "$HIGHLANDER_TEST_DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
 
       - name: Lint
         run: npm run lint
@@ -43,5 +70,14 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Database integration tests
+        run: npm run test:integration
+
       - name: Production build
         run: npm run build
+
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser accessibility and security checks
+        run: npm run test:e2e

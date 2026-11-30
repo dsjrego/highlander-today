@@ -2705,7 +2705,14 @@ export default function ReporterRunDetailClient({
                               {trace.traceType}
                             </div>
                             <div className="mt-1 text-xs text-slate-500">
-                              {[trace.provider, trace.modelName, trace.promptKey]
+                              {[
+                                trace.provider,
+                                trace.modelName,
+                                trace.inputSnapshotJson?.routing?.reasoningEffort
+                                  ? `${trace.inputSnapshotJson.routing.reasoningEffort} reasoning`
+                                  : null,
+                                trace.promptKey,
+                              ]
                                 .filter(Boolean)
                                 .join(' • ') || 'Internal trace'}
                             </div>
@@ -2726,9 +2733,22 @@ export default function ReporterRunDetailClient({
                           <div>Latency: {trace.latencyMs ?? '—'} ms</div>
                           <div>Token Estimate: {trace.tokenEstimate ?? '—'}</div>
                           <div>Task Link: {trace.reporterAgentTaskId || '—'}</div>
+                          <div>
+                            Routing Policy:{' '}
+                            {trace.inputSnapshotJson?.routing?.policyVersion || '—'}
+                          </div>
+                          <div>
+                            Routed Task: {trace.inputSnapshotJson?.routing?.task || '—'}
+                          </div>
+                          <div>
+                            Evidence Risk: {trace.inputSnapshotJson?.routing?.riskLevel || '—'}
+                          </div>
                         </div>
                         <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs text-slate-600">
-                          <div className="font-semibold text-slate-900">Error</div>
+                          <div className="font-semibold text-slate-900">Routing / Error</div>
+                          <div className="mt-1 whitespace-pre-wrap break-words">
+                            {trace.inputSnapshotJson?.routing?.reason || 'No model route recorded.'}
+                          </div>
                           <div className="mt-1 whitespace-pre-wrap break-words">
                             {trace.errorMessage || '—'}
                           </div>

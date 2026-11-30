@@ -1,0 +1,14 @@
+{
+  "name": "highlander-collection-probe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Disposable public-source collection experiment; no application or ingestion credentials",
+  "dependencies": {
+    "htmlparser2": "10.1.0",
+    "playwright": "1.60.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "undici": "7.30.0",
+    "@types/node": "20.19.0"
+  }
+}

@@ -1,12 +1,19 @@
 import {
-  type ReporterMonitoredSourceType,
-  type ReporterCandidateType,
   type ReporterCoverageScope,
   ReporterDailyCoverageAnalysisStatus,
   ReporterDailyCoverageArticleStatus,
   ReporterDailyCoverageDecisionOutcome,
 } from '@prisma/client';
 import { db } from '@/lib/db';
+import {
+  DEFAULT_PRIORITY_COVERAGE_SCOPES,
+  CANDIDATE_TYPE_EVENT_ONLY,
+  sourceProfileForMonitoredSource,
+  normalizeCoverageScopes,
+  candidateMatchesPriorityScopes,
+  candidateIsArticleEligible,
+  formatCoverageScopes,
+} from './coverage-policy';
 import { createReporterClaimsFromSourcePacketAnalysis } from './claim-service';
 import { createReporterDraftForRun, loadReporterRunForDraft } from './draft-service';
 import { ReporterNeedsReportingError } from './research-service';
@@ -16,55 +23,6 @@ import { listReporterStoryCandidates, type ReporterStoryCandidateView } from './
 const DEFAULT_DAILY_COVERAGE_LIMIT = 20;
 const DEFAULT_DAILY_ARTICLE_TARGET = 3;
 const MAX_DAILY_PRODUCTION_ATTEMPTS = 8;
-const COVERAGE_SCOPE_LOCAL = 'LOCAL' as ReporterCoverageScope;
-const COVERAGE_SCOPE_COUNTY = 'COUNTY' as ReporterCoverageScope;
-const COVERAGE_SCOPE_STATE = 'STATE' as ReporterCoverageScope;
-const COVERAGE_SCOPE_NATIONAL = 'NATIONAL' as ReporterCoverageScope;
-const CANDIDATE_TYPE_ARTICLE_ONLY = 'ARTICLE_ONLY' as ReporterCandidateType;
-const CANDIDATE_TYPE_EVENT_ONLY = 'EVENT_ONLY' as ReporterCandidateType;
-const CANDIDATE_TYPE_EVENT_AND_ARTICLE = 'EVENT_AND_ARTICLE' as ReporterCandidateType;
-const DEFAULT_PRIORITY_COVERAGE_SCOPES = [COVERAGE_SCOPE_LOCAL];
-
-const PRIMARY_MONITORED_SOURCE_TYPES = new Set<ReporterMonitoredSourceType>([
-  'MUNICIPAL_AGENDA',
-  'MUNICIPAL_MINUTES',
-  'MUNICIPAL_NOTICES',
-  'COUNTY_UPDATES',
-  'SCHOOL_BOARD',
-  'SCHOOL_ANNOUNCEMENTS',
-  'PUBLIC_SAFETY',
-]);
-
-const HIGH_CONFIDENCE_MONITORED_SOURCE_TYPES = new Set<ReporterMonitoredSourceType>([
-  'EVENT_CALENDAR',
-  'COMMUNITY_CALENDAR',
-  'PARKS_AND_REC',
-  'LIBRARY_EVENTS',
-  'SCHOOL_CALENDAR',
-  'VENUE_CALENDAR',
-  'PRESS_RELEASE',
-]);
-
-function sourceProfileForMonitoredSource(sourceType: ReporterMonitoredSourceType) {
-  if (PRIMARY_MONITORED_SOURCE_TYPES.has(sourceType)) {
-    return { sourceType: 'OFFICIAL_URL' as const, reliabilityTier: 'PRIMARY' as const };
-  }
-
-  if (HIGH_CONFIDENCE_MONITORED_SOURCE_TYPES.has(sourceType)) {
-    return { sourceType: 'OFFICIAL_URL' as const, reliabilityTier: 'HIGH' as const };
-  }
-
-  if (sourceType === 'LOCAL_NEWSROOM') {
-    return { sourceType: 'NEWS_ARTICLE' as const, reliabilityTier: 'MEDIUM' as const };
-  }
-
-  if (sourceType === 'COMMUNITY_BULLETIN') {
-    return { sourceType: 'NEWS_ARTICLE' as const, reliabilityTier: 'LOW' as const };
-  }
-
-  return { sourceType: 'NEWS_ARTICLE' as const, reliabilityTier: 'UNVERIFIED' as const };
-}
-
 export type ReporterDailyCoverageGoalView = {
   id: string;
   placeId: string | null;
@@ -223,45 +181,6 @@ function itemStatusLabel(status: string) {
     default:
       return 'Selected';
   }
-}
-
-function normalizeCoverageScope(value: ReporterCoverageScope | string | null | undefined) {
-  if (
-    value === COVERAGE_SCOPE_LOCAL ||
-    value === COVERAGE_SCOPE_COUNTY ||
-    value === COVERAGE_SCOPE_STATE ||
-    value === COVERAGE_SCOPE_NATIONAL
-  ) {
-    return value;
-  }
-
-  return COVERAGE_SCOPE_LOCAL;
-}
-
-function normalizeCoverageScopes(values: Array<ReporterCoverageScope | string> | null | undefined) {
-  const scopes = Array.from(new Set((values || []).map(normalizeCoverageScope)));
-  return scopes.length ? scopes : [...DEFAULT_PRIORITY_COVERAGE_SCOPES];
-}
-
-function candidateMatchesPriorityScopes(
-  candidate: ReporterStoryCandidateView,
-  priorityCoverageScopes: ReporterCoverageScope[]
-) {
-  const candidateScopes = normalizeCoverageScopes(candidate.coverageScopes);
-  return candidateScopes.some((scope) => priorityCoverageScopes.includes(scope));
-}
-
-function candidateIsArticleEligible(candidate: ReporterStoryCandidateView) {
-  return (
-    candidate.candidateType === CANDIDATE_TYPE_ARTICLE_ONLY ||
-    candidate.candidateType === CANDIDATE_TYPE_EVENT_AND_ARTICLE
-  );
-}
-
-function formatCoverageScopes(scopes: ReporterCoverageScope[]) {
-  return scopes
-    .map((scope) => scope.charAt(0) + scope.slice(1).toLowerCase())
-    .join(', ');
 }
 
 function mapGoal(goal: {

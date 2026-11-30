@@ -60,7 +60,8 @@ export default async function MemoriamPage(props: MemoriamPageProps) {
         description={undefined}
         mobileAlign="start"
         actions={
-          <Link href="/memoriam/submit" className="page-header-action">
+          <Link href="/memoriam/submit" className="page-header-action" aria-label="Submit a memoriam record">
+            <span aria-hidden="true">+</span>
             <span className="page-header-action-label">Submit</span>
           </Link>
         }
@@ -167,7 +168,7 @@ export default async function MemoriamPage(props: MemoriamPageProps) {
       >
         Records appear here only after staff review. Family stewardship,
         memories, and photo contributions are moderated separately.{' '}
-        <Link href="/memoriam/submit" style={{ color: 'var(--brand-primary)' }}>
+        <Link href="/memoriam/submit" className="underline" style={{ color: 'var(--brand-primary)' }}>
           Submit a record
         </Link>
         .

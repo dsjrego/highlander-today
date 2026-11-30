@@ -228,7 +228,7 @@ export default async function RootLayout({
             <div className="container mx-auto px-4 py-10">
               <div className="mb-8 grid gap-8 text-center md:grid-cols-2">
                 <div className="flex flex-col items-center">
-                  <h3 className="mb-3 text-xl font-bold">Support</h3>
+                  <h3 className="app-footer-heading mb-3 text-xl font-bold">Support</h3>
                   <ul className="app-footer-link-list space-y-2 text-sm">
                     {SUPPORT_NAV_ITEMS.map((item) => (
                       <li key={item.href}>
@@ -240,7 +240,7 @@ export default async function RootLayout({
                   </ul>
                 </div>
                 <div className="flex flex-col items-center">
-                  <h3 className="mb-3 text-xl font-bold">{footerSectionTitle}</h3>
+                  <h3 className="app-footer-heading mb-3 text-xl font-bold">{footerSectionTitle}</h3>
                   <ul className="app-footer-link-list space-y-2 text-sm">
                     {aboutNavItems.map((item) => (
                       <li key={item.href}>

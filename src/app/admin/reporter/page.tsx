@@ -220,6 +220,9 @@ export default async function AdminReporterPage() {
           <div className="admin-list">
             <div
               className="admin-list-table-wrap"
+              tabIndex={0}
+              role="region"
+              aria-label="Morning desk decisions"
             >
               <table className="admin-list-table">
                 <thead className="admin-list-head">
@@ -310,6 +313,9 @@ export default async function AdminReporterPage() {
                 <div className="admin-list">
                   <div
                     className="admin-list-table-wrap"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Editor ready stories"
                   >
                     <table className="admin-list-table">
                       <thead className="admin-list-head">
@@ -503,6 +509,9 @@ export default async function AdminReporterPage() {
                 <div className="admin-list">
                   <div
                     className="admin-list-table-wrap"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Interview queue"
                   >
                     <table className="admin-list-table">
                       <thead className="admin-list-head">

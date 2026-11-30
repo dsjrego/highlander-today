@@ -4,7 +4,7 @@
 
 This file is the stable repo-level instruction surface for Codex-style agents working in this codebase.
 
-Read this file first. Then read [PROJECT-STATUS.md](./PROJECT-STATUS.md) for current state, active priorities, and the latest session notes.
+Read this file first. Then read [PROJECT-STATUS.md](PROJECT-STATUS.md) for current state, active priorities, and the latest session notes.
 
 Do not duplicate volatile implementation status in this file. Keep changing project memory in `PROJECT-STATUS.md` and stable working rules here.
 
@@ -12,35 +12,36 @@ Do not duplicate volatile implementation status in this file. Keep changing proj
 
 At the beginning of a new task:
 
-1. Read [PROJECT-STATUS.md](./PROJECT-STATUS.md).
+1. Read [PROJECT-STATUS.md](PROJECT-STATUS.md).
 2. Open only the plan/spec documents relevant to the active slice.
-3. Inspect the actual code paths before proposing or making changes.
-4. Treat existing user edits in the worktree as intentional unless explicitly told otherwise.
+3. Read [engineering standards](docs/standards/engineering.md), [documentation standards](docs/standards/documentation.md), and the [documentation index](docs/README.md) as relevant.
+4. Inspect the actual code paths before proposing or making changes.
+5. Treat existing user edits in the worktree as intentional unless explicitly told otherwise.
 
 ## Canonical Context Files
 
-- Current state and handoff: [PROJECT-STATUS.md](./PROJECT-STATUS.md)
-- Deeper historical/reference ledger: [PROJECT-STATUS-REFERENCE.md](./PROJECT-STATUS-REFERENCE.md)
-- Repo setup and architecture overview: [README.md](./README.md)
-- Shared design-system vocabulary: [DESIGN-SYSTEM-ARCHITECTURE.md](./DESIGN-SYSTEM-ARCHITECTURE.md)
-- Admin & management UI guidelines (forms, fields, tables, buttons, editing, states): [ADMIN-DESIGN-GUIDELINES.md](./ADMIN-DESIGN-GUIDELINES.md)
-- Dense admin list standard: [ADMIN-LIST-DESIGN.md](./ADMIN-LIST-DESIGN.md)
-- Workspace/admin migration execution plan: [WORKSPACE-ADMIN-SURFACE-MIGRATION.md](./WORKSPACE-ADMIN-SURFACE-MIGRATION.md)
+- Current state and handoff: [PROJECT-STATUS.md](PROJECT-STATUS.md)
+- Deeper historical/reference ledger: [PROJECT-STATUS-REFERENCE.md](docs/history/PROJECT-STATUS-REFERENCE.md)
+- Repo setup and architecture overview: [README.md](README.md)
+- Shared design-system vocabulary: [DESIGN-SYSTEM-ARCHITECTURE.md](docs/architecture/DESIGN-SYSTEM-ARCHITECTURE.md)
+- Admin & management UI guidelines (forms, fields, tables, buttons, editing, states): [ADMIN-DESIGN-GUIDELINES.md](docs/standards/design/ADMIN-DESIGN-GUIDELINES.md)
+- Dense admin list standard: [ADMIN-LIST-DESIGN.md](docs/standards/design/ADMIN-LIST-DESIGN.md)
+- Workspace/admin migration execution plan: [WORKSPACE-ADMIN-SURFACE-MIGRATION.md](docs/standards/design/WORKSPACE-ADMIN-SURFACE-MIGRATION.md)
 
 Any administration, management, workspace, settings, or otherwise data-heavy surface must follow these design documents in this order:
 
-1. [ADMIN-DESIGN-GUIDELINES.md](./ADMIN-DESIGN-GUIDELINES.md) — the umbrella rules for layout, field types, button hierarchy/placement, editing patterns, and states.
-2. [ADMIN-LIST-DESIGN.md](./ADMIN-LIST-DESIGN.md) — authoritative for the compact list/table pattern.
-3. [WORKSPACE-ADMIN-SURFACE-MIGRATION.md](./WORKSPACE-ADMIN-SURFACE-MIGRATION.md) — execution plan for migrating existing workspace/admin surfaces onto the canonical patterns.
-4. [DESIGN-SYSTEM-ARCHITECTURE.md](./DESIGN-SYSTEM-ARCHITECTURE.md) — shared structural vocabulary and theming/token direction.
+1. [ADMIN-DESIGN-GUIDELINES.md](docs/standards/design/ADMIN-DESIGN-GUIDELINES.md) — the umbrella rules for layout, field types, button hierarchy/placement, editing patterns, and states.
+2. [ADMIN-LIST-DESIGN.md](docs/standards/design/ADMIN-LIST-DESIGN.md) — authoritative for the compact list/table pattern.
+3. [WORKSPACE-ADMIN-SURFACE-MIGRATION.md](docs/standards/design/WORKSPACE-ADMIN-SURFACE-MIGRATION.md) — execution plan for migrating existing workspace/admin surfaces onto the canonical patterns.
+4. [DESIGN-SYSTEM-ARCHITECTURE.md](docs/architecture/DESIGN-SYSTEM-ARCHITECTURE.md) — shared structural vocabulary and theming/token direction.
 
 Reporter-system work must follow these documents in this order:
 
-1. [REPORTER-AGENT-IMPLEMENTATION-PLAN.md](./REPORTER-AGENT-IMPLEMENTATION-PLAN.md)
-2. [REPORTER-AGENT-PHASE-1-SPEC.md](./REPORTER-AGENT-PHASE-1-SPEC.md)
-3. [REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md](./REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md)
-4. [REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md](./REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md) for future autonomy, coverage planning, domain-lane, browser-worker, and restricted-source work
-5. [REPORTER-INTERVIEW-AGENT-PLAN.md](./REPORTER-INTERVIEW-AGENT-PLAN.md) for browser-based interview work
+1. [REPORTER-AGENT-IMPLEMENTATION-PLAN.md](docs/product/reporter/REPORTER-AGENT-IMPLEMENTATION-PLAN.md)
+2. [REPORTER-AGENT-PHASE-1-SPEC.md](docs/product/reporter/REPORTER-AGENT-PHASE-1-SPEC.md)
+3. [REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md](docs/product/reporter/REPORTER-AGENT-PHASE-1-IMPLEMENTATION-CHECKLIST.md)
+4. [REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md](docs/product/reporter/REPORTER-AUTONOMOUS-EDITORIAL-ROADMAP.md) for future autonomy, coverage planning, domain-lane, browser-worker, and restricted-source work
+5. [REPORTER-INTERVIEW-AGENT-PLAN.md](docs/product/reporter/REPORTER-INTERVIEW-AGENT-PLAN.md) for browser-based interview work
 
 When a domain-specific plan exists, treat that plan as the product and workflow authority before inventing a new approach.
 
@@ -69,9 +70,9 @@ When a domain-specific plan exists, treat that plan as the product and workflow 
 
 - Owner preference (2026-10-14): admin tools must be compact, polished, and consistent. Use data tables for collections and item-level icon actions with accessible names and hover/focus tooltips instead of verbose action links. Build reusable controls and styling in shared components/CSS wherever possible. Preserve concise text for navigation, field labels, and consequential save/confirm actions where it improves comprehension.
 
-- Reuse the shared structural vocabulary from [DESIGN-SYSTEM-ARCHITECTURE.md](./DESIGN-SYSTEM-ARCHITECTURE.md): `page-header`, `section-*`, `card-*`, and related semantic classes.
-- For any administration, management, workspace, settings, or data-heavy surface, follow [ADMIN-DESIGN-GUIDELINES.md](./ADMIN-DESIGN-GUIDELINES.md). It is the standing answer for layout, field types and form controls, button hierarchy and placement, editing patterns (inline-expand by default), and empty/loading/error/validation states — build to it instead of asking case by case.
-- For admin record-management surfaces, default to the compact `admin-list` table pattern documented in [ADMIN-LIST-DESIGN.md](./ADMIN-LIST-DESIGN.md). Do not render collections as stacked full-editor cards.
+- Reuse the shared structural vocabulary from [DESIGN-SYSTEM-ARCHITECTURE.md](docs/architecture/DESIGN-SYSTEM-ARCHITECTURE.md): `page-header`, `section-*`, `card-*`, and related semantic classes.
+- For any administration, management, workspace, settings, or data-heavy surface, follow [ADMIN-DESIGN-GUIDELINES.md](docs/standards/design/ADMIN-DESIGN-GUIDELINES.md). It is the standing answer for layout, field types and form controls, button hierarchy and placement, editing patterns (inline-expand by default), and empty/loading/error/validation states — build to it instead of asking case by case.
+- For admin record-management surfaces, default to the compact `admin-list` table pattern documented in [ADMIN-LIST-DESIGN.md](docs/standards/design/ADMIN-LIST-DESIGN.md). Do not render collections as stacked full-editor cards.
 - When a screenshot, mockup, or reference HTML is provided for a workspace or management surface, treat that artifact as the authority for shell, composition, spacing, and visual hierarchy; apply the generic admin/workspace guidelines inside that structure rather than replacing it.
 - Prefer shared semantic theme classes and tokens over route-local hardcoded colors. Use brand (`--navy` / `--crimson`) and status tokens only; no decorative gradients or oversized radii on tool surfaces.
 - Every form control has a persistent `<label>`; placeholders are example text, not labels. Mark required/optional consistently.
@@ -92,6 +93,7 @@ For code changes, run the narrowest meaningful verification first, then broader 
 
 Common commands:
 
+- `npm run check:standards`
 - `npm run typecheck`
 - `npm run lint`
 - `npm run test:unit`
@@ -102,7 +104,7 @@ Reporter, route, and service changes should usually include targeted unit covera
 
 - Local Postgres runs on port `5433`, not `5432`.
 - Theme manifests are generated by `scripts/generate-theme-manifests.js` via package pre-scripts. If a new manifest file is added under `src/lib/theme/manifests/`, restart the relevant dev/build command rather than hand-editing the generated registry.
-- Schema-changing work may require `prisma generate` and `prisma db push` against the intended environment before the app behaves correctly.
+- Schema changes use reviewed committed migrations for shared/deployed databases; follow [database operations](docs/operations/database.md). `prisma db push` is limited to disposable local prototyping. Regenerate Prisma Client after schema changes.
 
 ## File Maintenance Rule
 
@@ -110,3 +112,7 @@ Keep this file stable and instruction-focused.
 
 Update `AGENTS.md` when repo working rules change.
 Update `PROJECT-STATUS.md` when implementation state, priorities, or active cautions change.
+
+After every user query/comment and every investigative query or tool-result batch, persist any new useful knowledge before proceeding to the next investigation or ending the turn. This includes user decisions and constraints, operational discoveries, verified access paths, environment distinctions, troubleshooting workarounds, and verification results. Do not defer discovery capture until task completion. Update an existing canonical entry rather than append duplicate history; if nothing new was learned, no documentation change is necessary.
+
+Keep `PROJECT-STATUS.md` as the entrypoint and link detailed findings to the appropriate reference/runbook. Record the date, evidence, verification scope, and remaining uncertainty so future sessions can use the knowledge without repeating discovery or confusing historical results with current checks. Store credential locations and safe retrieval instructions only; never copy passwords, tokens, or credential-bearing connection strings into documentation. Recheck time-sensitive state when needed, using the recorded access path.

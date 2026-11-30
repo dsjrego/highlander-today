@@ -1,6 +1,7 @@
 'use client';
 
 import UserAvatar from '@/components/shared/UserAvatar';
+import { sanitizeArticleHtml } from '@/lib/sanitize';
 import { getArticleUiImageUrl } from '@/lib/article-images';
 
 interface ArticlePreviewAuthor {
@@ -177,7 +178,7 @@ export default function ArticlePreview({
         {hasBody ? (
           <div
             className={`article-card-content prose prose-lg max-w-none prose-headings:text-slate-950 prose-p:text-slate-700 prose-li:text-slate-700 prose-a:text-[var(--brand-accent)] ${isEditorialArticle ? 'editorial-article-body' : ''}`}
-            dangerouslySetInnerHTML={{ __html: body || '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(body || '') }}
           />
         ) : (
           <p className="mb-0 text-base italic leading-8 text-slate-400">
