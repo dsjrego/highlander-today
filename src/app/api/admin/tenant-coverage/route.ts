@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { TenantCoverageType } from '@prisma/client';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
 
 const CreateCoverageSchema = z.object({
   communityId: z.string().uuid(),
@@ -16,7 +17,7 @@ function isSuperAdmin(request: NextRequest) {
   return request.headers.get('x-user-role') === 'SUPER_ADMIN';
 }
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     if (!isSuperAdmin(request)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
@@ -70,7 +71,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     if (!isSuperAdmin(request)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
@@ -132,4 +133,12 @@ export async function POST(request: NextRequest) {
     console.error('Error creating tenant coverage area:', error);
     return NextResponse.json({ error: 'Failed to create tenant coverage area' }, { status: 500 });
   }
+}
+
+// Coverage areas are managed per site by platform super admins across communities.
+export function GET(...args: Parameters<typeof handleGET>) {
+  return runAsPlatform(() => handleGET(...args));
+}
+export function POST(...args: Parameters<typeof handlePOST>) {
+  return runAsPlatform(() => handlePOST(...args));
 }

@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runAsPlatform, runWithTenantScope } from '@/lib/tenant-scope';
 import { getCurrentCommunity } from '@/lib/community';
 import { isReporterMonitoredSourceDue } from '@/lib/reporter/monitored-sources';
 import { canViewReporterRun } from '@/lib/reporter/permissions';
+import {
+  isReporterAutomationEnabled,
+  REPORTER_AUTOMATION_DISABLED_MESSAGE,
+} from '@/lib/reporter/automation-switch';
 
 const dueBrowserSourcesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
@@ -39,6 +44,10 @@ async function resolveCommunityScope(
   }
 
   if (schedulerSecrets.length > 0 && bearerToken && schedulerSecrets.includes(bearerToken)) {
+    if (!isReporterAutomationEnabled()) {
+      return { mode: 'disabled' as const, communityFilter: {} };
+    }
+
     if (payload.communityId) {
       return {
         mode: 'community' as const,
@@ -81,10 +90,19 @@ export async function GET(request: NextRequest) {
     });
 
     const scope = await resolveCommunityScope(request, payload);
+    if (scope.mode === 'disabled') {
+      return NextResponse.json({
+        mode: scope.mode,
+        reason: REPORTER_AUTOMATION_DISABLED_MESSAGE,
+        dueCount: 0,
+        sources: [],
+      });
+    }
     const limit = payload.limit ?? 10;
     const now = new Date();
 
-    const sources = await db.reporterMonitoredSource.findMany({
+    // Machine callers may name any community (or all of them); scope the query accordingly.
+    const listSources = () => db.reporterMonitoredSource.findMany({
       where: {
         ...scope.communityFilter,
         status: 'ACTIVE',
@@ -124,6 +142,9 @@ export async function GET(request: NextRequest) {
         },
       },
     });
+    const sources = await (scope.mode === 'global'
+      ? runAsPlatform(listSources)
+      : runWithTenantScope(scope.communityFilter.communityId, listSources));
 
     const dueSources = sources
       .filter((source) => isReporterMonitoredSourceDue(source, now))

@@ -27,8 +27,10 @@ describe('event series mutation helpers', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    (prismaMock.$transaction as any).mockImplementation(async (operations: unknown[]) =>
-      Promise.all(operations)
+    (prismaMock.$transaction as any).mockImplementation(async (operations: unknown) =>
+      typeof operations === 'function'
+        ? (operations as (tx: typeof prismaMock) => unknown)(prismaMock)
+        : Promise.all(operations as unknown[])
     );
     (prismaMock.event.update as any).mockImplementation(async (args: { where: { id: string }; data: Record<string, unknown> }) => ({
       id: args.where.id,

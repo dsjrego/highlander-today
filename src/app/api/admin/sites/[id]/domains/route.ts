@@ -2,7 +2,8 @@ import { Prisma, TenantDomainStatus } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-import { normalizeDomain } from '@/lib/tenant';
+import { runAsPlatform } from '@/lib/tenant-scope';
+import { clearTenantResolutionCache, normalizeDomain } from '@/lib/tenant';
 
 const CreateSiteDomainSchema = z.object({
   domain: z.string().trim().min(3).max(255),
@@ -110,7 +111,7 @@ async function getSite(id: string) {
   });
 }
 
-export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function handlePOST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     const userId = request.headers.get('x-user-id');
@@ -168,6 +169,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
     const site = await getSite(params.id);
 
+    clearTenantResolutionCache();
     return NextResponse.json({ site: serializeSite(site!) }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -181,4 +183,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     console.error('Error creating site domain:', error);
     return NextResponse.json({ error: 'Failed to create domain' }, { status: 500 });
   }
+}
+
+// Site provisioning is a platform super-admin tool that works across communities.
+export function POST(...args: Parameters<typeof handlePOST>) {
+  return runAsPlatform(() => handlePOST(...args));
 }

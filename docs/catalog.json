@@ -576,6 +576,14 @@
       "compatibilityEntrypoint": null
     },
     {
+      "path": "docs/decisions/0004-tenant-isolation-and-scale.md",
+      "role": "decision",
+      "status": "current",
+      "reviewedAt": "2026-11-30",
+      "previousPath": null,
+      "compatibilityEntrypoint": null
+    },
+    {
       "path": "docs/operations/reporter-collection-probe.md",
       "role": "runbook",
       "status": "current",

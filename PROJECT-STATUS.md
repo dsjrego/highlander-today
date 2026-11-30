@@ -1,6 +1,6 @@
 # Highlander Today — Current Status
 
-> **Updated:** 2026-10-19. **Owner:** project maintainer. **Scope:** handoff; historical evidence is not certification.
+> **Updated:** 2026-11-30. **Owner:** project maintainer. **Scope:** handoff; historical evidence is not certification.
 
 ## Purpose and current priority
 
@@ -36,6 +36,8 @@ Local `.env` points to `127.0.0.1:5433/highlander_today`. Production is Neon `ne
 
 ## Active work and next actions
 
+[Tenant isolation and scale](docs/decisions/0004-tenant-isolation-and-scale.md) (2026-11-30), branch `tenant-isolation-and-reporter-off`, undeployed: row-level security on 34 tenant tables, cached tenant lookup, Reporter automation off (`REPORTER_AUTOMATION_ENABLED`). Django/Angular unadopted; throttling/scaling deferred.
+
 [Leadership standup](docs/operations/leadership-standup.md): Daily 8:00 a.m. Eastern. Nov 30 audit confirmed another empty slate. Patton still has no recorded fetch. Verified the last documented release sorts never-fetched sources after previously fetched ones before applying its ten-source limit. [Audit evidence](docs/operations/database.md#patton-desk-source-check--2026-11-14). No confirmed standup commitments.
 
 [Story navigation](docs/operations/VERCEL.md#assigned-story-navigation-release--2026-11-07) (2026-11-07): `bd03e04` live; CI/navigation verified.
@@ -54,17 +56,11 @@ News sections (2026-10-16): `2427ad3` live; [CI, 400 units/build, live desktop/m
 
 Admin interface (2026-10-14): `7916340` live/READY; CI, access checks and authenticated dashboard/native-scrollbar bounds pass. Shared compact components/CSS from `82ac23a`; exact release367 units/build/ten browser cases and follow-up checks passed. Unrelated edits preserved. [Release evidence](docs/operations/VERCEL.md#admin-interface-release--2026-10-14), [broader local checks](docs/operations/testing.md#admin-design-refinement--2026-10-14).
 
-Assigned-story archive: [`a8f9f2d` live (2026-10-14)](docs/operations/VERCEL.md#assigned-stories-archive-release--2026-10-14).
-
-[Source Monitor](docs/operations/VERCEL.md#source-monitor-navigation-release--2026-10-14) (2026-10-14): `e2fb654` live; CI/checks passed.
-
 Analytics (2026-10-13): `5cd4308` deployed; migration/live/CI verified. [Evidence](docs/product/community/CONTENT-ANALYTICS-PLAN.md#commercial-analytics-expansion-review--2026-10-13); first archive verified Oct14; baseline/digests next.
 
 School-source audit (2026-10-13): [24 candidates](docs/reviews/2026-10-11-news-source-audit.md#cambria-school-source-discovery--2026-10-13); four feeds pass, eight fail CDATA parsing (including Cambria Heights). No registrations changed.
 
 Collection probe (2026-10-13): [evidence](docs/operations/reporter-collection-probe.md). AWS curl passes; Fargate sandbox fails; trial cleaned up. PAcast HTTP fix `de677df` live; ACTIVE with ten records deduplicated. Next scheduled run unverified.
-
-Headline links (2026-10-13): `1dd508e` live; CI and [desktop/mobile checks passed](docs/operations/VERCEL.md#headline-link-layout-release--2026-10-13).
 
 Reporter photorealistic heroes: `f60522f` live Oct16; [CI/checks/evidence](docs/operations/VERCEL.md#photorealistic-reporter-hero-image-release--2026-10-16) pass.
 
@@ -73,7 +69,7 @@ Owner adopted [story dates and locations](docs/decisions/0003-story-dates-and-lo
 [Reporter recovery](docs/reviews/2026-10-11-news-source-audit.md#rollins-grazing-story-passage-check-investigation--2026-10-12) `71227de` live; Rollins Editor Ready/unpublished (Oct12).
 
 
-1. **Active priority: dependable news sources before advertising.** [Source audit](docs/reviews/2026-10-11-news-source-audit.md): 18 sources, 14 ACTIVE (12 server, 2 browser), three PAUSED, one ARCHIVED. DNS fix is live. Scheduled feeds remain unverified. WTAJ still fails. County/PennDOT browser credentials and scheduling remain unconfigured.
+1. **Dependable news sources before advertising (Reporter automation paused 2026-11-30).** [Source audit](docs/reviews/2026-10-11-news-source-audit.md): 18 sources, 14 ACTIVE (12 server, 2 browser), three PAUSED, one ARCHIVED. DNS fix is live. Scheduled feeds remain unverified. WTAJ still fails. County/PennDOT browser credentials and scheduling remain unconfigured.
 2. Finish geography and desk selection. Baseline: 16 no-story decisions, zero drafts, and candidates missing the required Patton place. Broader sources retain null placeId. Repeat `npm run reporter:audit-sources` and follow the database runbook for browser-worker requirements.
 3. Proposed 7–14 day pilot: measure freshness, draft yield, editing effort, and failures. Owner requires strong farm, ranch, and agricultural economics coverage. Categories, quotas, and source mix remain unadopted. Verify deployed scheduling separately.
 

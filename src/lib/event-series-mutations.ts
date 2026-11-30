@@ -154,26 +154,28 @@ async function syncSeriesState(seriesId: string) {
     occurrenceCount: series.events.length,
   });
 
-  await db.$transaction([
-    ...positions.map((event) =>
-      db.event.update({
-        where: { id: event.id },
+  await db.$transaction(async (tx) =>
+    Promise.all([
+      ...positions.map((event) =>
+        tx.event.update({
+          where: { id: event.id },
+          data: {
+            isRecurring: true,
+            recurrenceRule: summary,
+            seriesPosition: event.seriesPosition,
+            seriesCount: event.seriesCount,
+          },
+        })
+      ),
+      tx.eventSeries.update({
+        where: { id: series.id },
         data: {
-          isRecurring: true,
-          recurrenceRule: summary,
-          seriesPosition: event.seriesPosition,
-          seriesCount: event.seriesCount,
+          summary,
+          occurrenceCount: series.events.length,
         },
-      })
-    ),
-    db.eventSeries.update({
-      where: { id: series.id },
-      data: {
-        summary,
-        occurrenceCount: series.events.length,
-      },
-    }),
-  ]);
+      }),
+    ])
+  );
 }
 
 async function getScopedEventIds(eventId: string, seriesId: string, scope?: SeriesEditScope) {
@@ -339,31 +341,34 @@ export async function updateEventAndSeries({
       await syncSeriesState(event.seriesId);
       await syncSeriesState(nextSeries.id);
     } else {
-      await db.$transaction([
-        db.eventSeries.update({
-          where: { id: event.seriesId },
-          data: {
-            title: validated.title ?? undefined,
-            summary: regeneratedSummary,
-            cadenceLabel: nextCadence,
-            occurrenceCount: series.events.length,
-          },
-        }),
-        ...series.events.map((scopedEvent, index) =>
-          db.event.update({
-            where: { id: scopedEvent.id },
+      const seriesId = event.seriesId;
+      await db.$transaction(async (tx) =>
+        Promise.all([
+          tx.eventSeries.update({
+            where: { id: seriesId },
             data: {
-              ...updateData,
-              startDatetime: regeneratedOccurrences[index].startDatetime,
-              endDatetime: regeneratedOccurrences[index].endDatetime,
-              isRecurring: true,
-              recurrenceRule: regeneratedSummary,
-              seriesPosition: regeneratedOccurrences[index].seriesPosition,
-              seriesCount: series.events.length,
+              title: validated.title ?? undefined,
+              summary: regeneratedSummary,
+              cadenceLabel: nextCadence,
+              occurrenceCount: series.events.length,
             },
-          })
-        ),
-      ]);
+          }),
+          ...series.events.map((scopedEvent, index) =>
+            tx.event.update({
+              where: { id: scopedEvent.id },
+              data: {
+                ...updateData,
+                startDatetime: regeneratedOccurrences[index].startDatetime,
+                endDatetime: regeneratedOccurrences[index].endDatetime,
+                isRecurring: true,
+                recurrenceRule: regeneratedSummary,
+                seriesPosition: regeneratedOccurrences[index].seriesPosition,
+                seriesCount: series.events.length,
+              },
+            })
+          ),
+        ])
+      );
 
       await syncSeriesState(event.seriesId);
     }

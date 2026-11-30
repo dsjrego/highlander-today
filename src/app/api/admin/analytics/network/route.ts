@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { runAsPlatform } from "@/lib/tenant-scope";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
         { status: 403 },
       );
     const f = parseReportFilters(request.nextUrl.searchParams);
-    const rows = await db.$transaction(
+    const rows = await runAsPlatform(() => db.$transaction(
       async (tx) => {
         await tx.$executeRaw`SET LOCAL statement_timeout='8000'`;
         return tx.$queryRaw<
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
   `);
       },
       { timeout: 12_000 },
-    );
+    ));
     return NextResponse.json(
       rows.map((r) => ({
         ...r,

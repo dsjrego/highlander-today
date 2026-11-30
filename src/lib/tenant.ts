@@ -49,7 +49,68 @@ async function findCommunityIdByLegacyDomain(domain: string) {
   return community?.id ?? null;
 }
 
+/**
+ * Per-process cache for domain -> community resolution. Every request needs this answer, and
+ * tenant domains change rarely. Each server instance keeps its own copy, so a domain change made
+ * on one instance reaches the others within TENANT_CACHE_TTL_MS; the instance that made the change
+ * clears its copy immediately via clearTenantResolutionCache().
+ */
+const TENANT_CACHE_TTL_MS = 60_000;
+const TENANT_NEGATIVE_CACHE_TTL_MS = 10_000;
+const TENANT_CACHE_MAX_ENTRIES = 1_000;
+
+const tenantResolutionCache = new Map<
+  string,
+  { communityId: string | null; expiresAt: number; pending?: Promise<string | null> }
+>();
+
+export function clearTenantResolutionCache() {
+  tenantResolutionCache.clear();
+}
+
 export async function resolveCommunityIdByDomain(domain: string) {
+  const normalizedDomain = normalizeDomain(domain);
+
+  if (!normalizedDomain) {
+    return null;
+  }
+
+  const now = Date.now();
+  const cached = tenantResolutionCache.get(normalizedDomain);
+  if (cached) {
+    if (cached.pending) {
+      return cached.pending;
+    }
+    if (cached.expiresAt > now) {
+      return cached.communityId;
+    }
+    tenantResolutionCache.delete(normalizedDomain);
+  }
+
+  const pending = resolveCommunityIdByDomainUncached(normalizedDomain);
+  tenantResolutionCache.set(normalizedDomain, { communityId: null, expiresAt: 0, pending });
+
+  try {
+    const communityId = await pending;
+    if (tenantResolutionCache.size >= TENANT_CACHE_MAX_ENTRIES) {
+      const oldestKey = tenantResolutionCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        tenantResolutionCache.delete(oldestKey);
+      }
+    }
+    tenantResolutionCache.set(normalizedDomain, {
+      communityId,
+      expiresAt:
+        Date.now() + (communityId ? TENANT_CACHE_TTL_MS : TENANT_NEGATIVE_CACHE_TTL_MS),
+    });
+    return communityId;
+  } catch (error) {
+    tenantResolutionCache.delete(normalizedDomain);
+    throw error;
+  }
+}
+
+async function resolveCommunityIdByDomainUncached(domain: string) {
   const normalizedDomain = normalizeDomain(domain);
 
   if (!normalizedDomain) {

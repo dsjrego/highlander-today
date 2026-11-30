@@ -23,9 +23,11 @@ describe('reporter daily coverage scheduler route', () => {
     jest.clearAllMocks();
     process.env.CRON_SECRET = 'cron-secret';
     delete process.env.REPORTER_SCHEDULER_TOKEN;
+    process.env.REPORTER_AUTOMATION_ENABLED = 'true';
   });
 
   afterEach(() => {
+    delete process.env.REPORTER_AUTOMATION_ENABLED;
     if (originalCronSecret === undefined) {
       delete process.env.CRON_SECRET;
     } else {
@@ -71,6 +73,22 @@ describe('reporter daily coverage scheduler route', () => {
       sourceFetchLimit: undefined,
       candidateLimit: undefined,
     });
+  });
+
+  it('skips all work while automatic Reporter runs are disabled', async () => {
+    process.env.REPORTER_AUTOMATION_ENABLED = 'false';
+
+    const response = await route.GET(
+      new NextRequest('http://localhost/api/admin/reporter/daily-coverage/run/highlander-today', {
+        headers: { authorization: 'Bearer cron-secret' },
+      }),
+      { params: Promise.resolve({ communitySlug: 'highlander-today' }) }
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ skipped: true });
+    expect(runReporterDailyCoverageOrchestratorMock).not.toHaveBeenCalled();
+    expect(prismaMock.community.findUnique).not.toHaveBeenCalled();
   });
 
   it('rejects a request without a valid scheduler bearer token', async () => {

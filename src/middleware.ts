@@ -10,6 +10,7 @@ import {
   resolveTrustedTenantContext,
   stripUntrustedForwardedHeaders,
 } from '@/lib/request-security';
+import { resolveCommunityIdByDomain } from '@/lib/tenant';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -93,8 +94,18 @@ export async function middleware(request: NextRequest) {
   );
 
   requestHeaders.set('x-community-domain', tenantContext.communityDomain);
-  if (tenantContext.communityId) {
-    requestHeaders.set('x-community-id', tenantContext.communityId);
+  // Visitors without a membership on this domain still belong to this domain's tenant; resolve it
+  // once here (cached) so every downstream route sees the same tenant.
+  let communityId = tenantContext.communityId;
+  if (!communityId) {
+    try {
+      communityId = await resolveCommunityIdByDomain(publicUrl.hostname);
+    } catch {
+      communityId = null;
+    }
+  }
+  if (communityId) {
+    requestHeaders.set('x-community-id', communityId);
   }
 
   // Forward client IP for activity logging and forensic trail.

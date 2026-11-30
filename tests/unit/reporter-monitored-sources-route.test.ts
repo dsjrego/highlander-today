@@ -67,6 +67,7 @@ describe('reporter monitored source routes', () => {
     delete process.env.CRON_SECRET;
     delete process.env.REPORTER_SCHEDULER_TOKEN;
     delete process.env.REPORTER_SOURCE_INGEST_TOKEN;
+    process.env.REPORTER_AUTOMATION_ENABLED = 'true';
     (getCurrentCommunityMock as any).mockResolvedValue({
       id: 'community-1',
       name: 'Highlander Today',
@@ -722,5 +723,27 @@ describe('reporter monitored source routes', () => {
       communityId: 'community-1',
       limit: undefined,
     });
+  });
+  it('skips scheduler-triggered source collection while automatic Reporter runs are disabled', async () => {
+    process.env.CRON_SECRET = 'cron-secret-1';
+    process.env.REPORTER_AUTOMATION_ENABLED = 'false';
+
+    const response = await runDueCommunityRoute.GET(
+      buildRequest(
+        'GET',
+        'http://localhost/api/admin/reporter/monitored-sources/run-due/highlander-today',
+        undefined,
+        {
+          authorization: 'Bearer cron-secret-1',
+          'x-user-id': '',
+          'x-user-role': '',
+        }
+      ),
+      { params: Promise.resolve({ communitySlug: 'highlander-today' }) }
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ skipped: true });
+    expect(runDueReporterMonitoredSourcesMock).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
+import { createTenantScopedClient } from './tenant-scope';
 
 type AppPrismaClient = PrismaClient & {
   contentMetricsDaily: Prisma.ContentMetricsDailyDelegate;
@@ -74,5 +75,6 @@ function getClient(): AppPrismaClient {
   return client;
 }
 
-export const db = getClient();
+// Every query is limited to the current tenant by Postgres row-level security; see tenant-scope.ts.
+export const db = createTenantScopedClient(getClient());
 export default db;

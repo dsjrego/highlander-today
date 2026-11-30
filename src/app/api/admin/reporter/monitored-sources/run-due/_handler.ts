@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runWithTenantScope } from '@/lib/tenant-scope';
 import { getCurrentCommunity } from '@/lib/community';
 import { logActivity } from '@/lib/activity-log';
 import { canEditReporterRun } from '@/lib/reporter/permissions';
 import { runDueReporterMonitoredSources } from '@/lib/reporter/monitored-source-scheduler';
+import {
+  isReporterAutomationEnabled,
+  REPORTER_AUTOMATION_DISABLED_MESSAGE,
+} from '@/lib/reporter/automation-switch';
 
 export const runDueSchema = z.object({
   limit: z.number().int().min(1).max(50).optional(),
@@ -84,6 +89,12 @@ export const monitoredSourceSelect = {
   },
 };
 
+class ReporterAutomationDisabledError extends Error {
+  constructor() {
+    super(REPORTER_AUTOMATION_DISABLED_MESSAGE);
+  }
+}
+
 function getSchedulerSecrets() {
   return [process.env.REPORTER_SCHEDULER_TOKEN?.trim(), process.env.CRON_SECRET?.trim()].filter(
     (value): value is string => Boolean(value)
@@ -112,6 +123,10 @@ async function resolveRequestedCommunity(
   }
 
   if (schedulerSecrets.length > 0 && bearerToken && schedulerSecrets.includes(bearerToken)) {
+    if (!isReporterAutomationEnabled()) {
+      throw new ReporterAutomationDisabledError();
+    }
+
     if (!payload.communityId && !payload.communitySlug) {
       throw new Error('Scheduler-triggered runs require a communityId or communitySlug.');
     }
@@ -145,8 +160,28 @@ export async function handleRunDueRequest(
   payload: z.infer<typeof runDueSchema>
 ) {
   const ipAddress = request.headers.get('x-client-ip');
-  const { community, actorUserId } = await resolveRequestedCommunity(request, payload);
+  let resolved: Awaited<ReturnType<typeof resolveRequestedCommunity>>;
+  try {
+    resolved = await resolveRequestedCommunity(request, payload);
+  } catch (error) {
+    if (error instanceof ReporterAutomationDisabledError) {
+      return NextResponse.json({ skipped: true, reason: error.message });
+    }
+    throw error;
+  }
+  const { community, actorUserId } = resolved;
+  // Scheduler calls name their community explicitly; scope all work to it.
+  return runWithTenantScope(community.id, () =>
+    runDueForCommunity(payload, community, actorUserId, ipAddress)
+  );
+}
 
+async function runDueForCommunity(
+  payload: z.infer<typeof runDueSchema>,
+  community: Awaited<ReturnType<typeof resolveRequestedCommunity>>['community'],
+  actorUserId: string | null,
+  ipAddress: string | null
+) {
   const result = await runDueReporterMonitoredSources({
     communityId: community.id,
     limit: payload.limit,

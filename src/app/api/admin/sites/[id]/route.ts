@@ -2,6 +2,8 @@ import { Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
+import { clearTenantResolutionCache } from '@/lib/tenant';
 import { hasTenantThemeManifest } from '@/lib/theme/registry';
 
 const UpdateSiteSchema = z.object({
@@ -120,7 +122,7 @@ async function getSerializedSite(id: string) {
   return serializeSite(site);
 }
 
-export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     const userId = request.headers.get('x-user-id');
@@ -194,6 +196,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
       }
     });
 
+    clearTenantResolutionCache();
     return NextResponse.json({ site: await getSerializedSite(params.id) });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -207,4 +210,9 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
     console.error('Error updating site:', error);
     return NextResponse.json({ error: 'Failed to update site' }, { status: 500 });
   }
+}
+
+// Site provisioning is a platform super-admin tool that works across communities.
+export function PATCH(...args: Parameters<typeof handlePATCH>) {
+  return runAsPlatform(() => handlePATCH(...args));
 }

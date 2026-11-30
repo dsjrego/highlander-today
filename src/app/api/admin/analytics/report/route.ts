@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { runWithTenantScope } from "@/lib/tenant-scope";
 import { z } from "zod";
 import {
   authorizeAnalytics,
@@ -28,9 +29,8 @@ export async function GET(request: NextRequest) {
           headers: { "Retry-After": String(limit.retryAfterSeconds) },
         },
       );
-    const report = await getAnalyticsReport(
-      access.community.id,
-      parseReportFilters(params),
+    const report = await runWithTenantScope(access.community.id, () =>
+      getAnalyticsReport(access.community.id, parseReportFilters(params)),
     );
     if (params.get("format") === "csv") {
       const rows: unknown[][] = [

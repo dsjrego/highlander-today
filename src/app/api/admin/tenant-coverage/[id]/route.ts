@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { TenantCoverageType } from '@prisma/client';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
 
 const UpdateCoverageSchema = z.object({
   coverageType: z.nativeEnum(TenantCoverageType).optional(),
@@ -14,7 +15,7 @@ function isSuperAdmin(request: NextRequest) {
   return request.headers.get('x-user-role') === 'SUPER_ADMIN';
 }
 
-export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function handlePATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     if (!isSuperAdmin(request)) {
@@ -90,7 +91,7 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   }
 }
 
-export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+async function handleDELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     if (!isSuperAdmin(request)) {
@@ -115,4 +116,12 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
     console.error('Error deleting tenant coverage area:', error);
     return NextResponse.json({ error: 'Failed to delete tenant coverage area' }, { status: 500 });
   }
+}
+
+// Coverage areas are managed per site by platform super admins across communities.
+export function PATCH(...args: Parameters<typeof handlePATCH>) {
+  return runAsPlatform(() => handlePATCH(...args));
+}
+export function DELETE(...args: Parameters<typeof handleDELETE>) {
+  return runAsPlatform(() => handleDELETE(...args));
 }

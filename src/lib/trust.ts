@@ -111,22 +111,24 @@ export async function vouchForUser(voucherId: string, targetId: string): Promise
     );
   }
 
-  await db.$transaction([
-    db.vouchRecord.create({
-      data: {
-        voucherUserId: voucherId,
-        vouchedUserId: targetId,
-      },
-    }),
-    db.user.update({
-      where: { id: targetId },
-      data: {
-        trustLevel: 'TRUSTED',
-        isIdentityLocked: true,
-        isDirectoryListed: true,
-      },
-    }),
-  ]);
+  await db.$transaction(async (tx) =>
+    Promise.all([
+      tx.vouchRecord.create({
+        data: {
+          voucherUserId: voucherId,
+          vouchedUserId: targetId,
+        },
+      }),
+      tx.user.update({
+        where: { id: targetId },
+        data: {
+          trustLevel: 'TRUSTED',
+          isIdentityLocked: true,
+          isDirectoryListed: true,
+        },
+      }),
+    ])
+  );
 
   await logTrustAction(voucherId, targetId, 'TRUST_GRANTED');
 }
@@ -286,19 +288,21 @@ export async function unbanUser(actorId: string, targetId: string): Promise<void
     throw new Error('User is not currently banned');
   }
 
-  await db.$transaction([
-    db.bannedEmail.update({
-      where: { email: target.email },
-      data: {
-        unbannedByUserId: actorId,
-        unbannedAt: new Date(),
-      },
-    }),
-    db.user.update({
-      where: { id: targetId },
-      data: { trustLevel: 'REGISTERED' },
-    }),
-  ]);
+  await db.$transaction(async (tx) =>
+    Promise.all([
+      tx.bannedEmail.update({
+        where: { email: target.email },
+        data: {
+          unbannedByUserId: actorId,
+          unbannedAt: new Date(),
+        },
+      }),
+      tx.user.update({
+        where: { id: targetId },
+        data: { trustLevel: 'REGISTERED' },
+      }),
+    ])
+  );
 
   await logTrustAction(actorId, targetId, 'UNBANNED');
 }

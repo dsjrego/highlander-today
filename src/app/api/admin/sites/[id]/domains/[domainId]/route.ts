@@ -2,6 +2,8 @@ import { TenantDomainStatus } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
+import { clearTenantResolutionCache } from '@/lib/tenant';
 
 const UpdateSiteDomainSchema = z.object({
   status: z.nativeEnum(TenantDomainStatus).optional(),
@@ -108,7 +110,7 @@ async function getSite(id: string) {
   });
 }
 
-export async function PATCH(
+async function handlePATCH(
   request: NextRequest,
   props: { params: Promise<{ id: string; domainId: string }> }
 ) {
@@ -182,6 +184,7 @@ export async function PATCH(
     });
 
     const site = await getSite(params.id);
+    clearTenantResolutionCache();
     return NextResponse.json({ site: serializeSite(site!) });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -193,7 +196,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
+async function handleDELETE(
   request: NextRequest,
   props: { params: Promise<{ id: string; domainId: string }> }
 ) {
@@ -248,9 +251,18 @@ export async function DELETE(
     });
 
     const site = await getSite(params.id);
+    clearTenantResolutionCache();
     return NextResponse.json({ site: serializeSite(site!) });
   } catch (error) {
     console.error('Error deleting site domain:', error);
     return NextResponse.json({ error: 'Failed to delete domain' }, { status: 500 });
   }
+}
+
+// Site provisioning is a platform super-admin tool that works across communities.
+export function PATCH(...args: Parameters<typeof handlePATCH>) {
+  return runAsPlatform(() => handlePATCH(...args));
+}
+export function DELETE(...args: Parameters<typeof handleDELETE>) {
+  return runAsPlatform(() => handleDELETE(...args));
 }

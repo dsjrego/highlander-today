@@ -19,3 +19,5 @@ Keep proposals distinct from adopted decisions. A decision record does not expan
 - [ADR 0002: Current request authority](0002-current-request-authority.md)
 
 - [ADR 0003: Story dates and locations](0003-story-dates-and-locations.md)
+
+- [ADR 0004: Tenant isolation and scale](0004-tenant-isolation-and-scale.md)

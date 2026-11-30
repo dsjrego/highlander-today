@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { Globe } from 'lucide-react';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
 import { listTenantThemeManifests } from '@/lib/theme/registry';
 import SiteDetailEditor from './SiteDetailEditor';
 
@@ -20,7 +21,8 @@ export default async function AdminSiteDetailPage(props: PageProps) {
     redirect('/');
   }
 
-  const site = await db.community.findUnique({
+  // Platform super-admin view of any community's settings.
+  const site = await runAsPlatform(() => db.community.findUnique({
     where: { id: params.id },
     select: {
       id: true,
@@ -67,7 +69,7 @@ export default async function AdminSiteDetailPage(props: PageProps) {
         orderBy: [{ isPrimary: 'desc' }, { domain: 'asc' }],
       },
     },
-  });
+  }));
 
   if (!site) {
     notFound();

@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createCommunity } from '@/lib/community';
 import { db } from '@/lib/db';
+import { runAsPlatform } from '@/lib/tenant-scope';
+import { clearTenantResolutionCache } from '@/lib/tenant';
 
 const CreateSiteSchema = z.object({
   name: z.string().trim().min(3).max(120),
@@ -62,7 +64,7 @@ function createCommunityRecord(community: {
   };
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const userId = request.headers.get('x-user-id');
     const userRole = request.headers.get('x-user-role');
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest) {
 
     const hydrated = await getCommunityWithDomains(community.id);
 
+    clearTenantResolutionCache();
     return NextResponse.json({ site: hydrated }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -110,4 +113,9 @@ export async function POST(request: NextRequest) {
     console.error('Error creating site:', error);
     return NextResponse.json({ error: 'Failed to create site' }, { status: 500 });
   }
+}
+
+// Site provisioning is a platform super-admin tool that works across communities.
+export function POST(...args: Parameters<typeof handlePOST>) {
+  return runAsPlatform(() => handlePOST(...args));
 }

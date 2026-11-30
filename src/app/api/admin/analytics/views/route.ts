@@ -1,4 +1,5 @@
 import { readBoundedAnalyticsJson } from "@/lib/analytics/bounded-json";
+import { runWithTenantScope } from "@/lib/tenant-scope";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -39,10 +40,12 @@ function errorResponse(error: unknown) {
 export async function GET(request: NextRequest) {
   try {
     const communityId_key = await context(request);
-    const setting = await db.siteSetting.findUnique({
-      where: { communityId_key },
-      select: { value: true },
-    });
+    const setting = await runWithTenantScope(communityId_key.communityId, () =>
+      db.siteSetting.findUnique({
+        where: { communityId_key },
+        select: { value: true },
+      }),
+    );
     return NextResponse.json(
       setting ? SavedViewsSchema.parse(JSON.parse(setting.value)) : [],
       { headers: { "Cache-Control": "private, no-store" } },
@@ -62,11 +65,13 @@ export async function PUT(request: NextRequest) {
     const views = SavedViewsSchema.parse(
       await readBoundedAnalyticsJson(request, 12_000),
     );
-    await db.siteSetting.upsert({
-      where: { communityId_key },
-      create: { ...communityId_key, value: JSON.stringify(views) },
-      update: { value: JSON.stringify(views) },
-    });
+    await runWithTenantScope(communityId_key.communityId, () =>
+      db.siteSetting.upsert({
+        where: { communityId_key },
+        create: { ...communityId_key, value: JSON.stringify(views) },
+        update: { value: JSON.stringify(views) },
+      }),
+    );
     return NextResponse.json(views, {
       headers: { "Cache-Control": "private, no-store" },
     });

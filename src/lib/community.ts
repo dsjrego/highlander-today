@@ -2,6 +2,7 @@ import { TenantDomainStatus } from '@prisma/client';
 import { db } from './db';
 import { BRAND_COLORS } from './constants';
 import { normalizeDomain, resolveCommunityIdByDomain } from './tenant';
+import { runAsPlatform } from './tenant-scope';
 
 export interface CommunitySummary {
   id: string;
@@ -67,7 +68,19 @@ function normalizeCommunitySummary(community: CommunitySummaryRecord | null): Co
   };
 }
 
+// Default settings only need to be ensured once per community per server process; doing the
+// upserts on every request added writes to every page view.
+const communitiesWithEnsuredDefaults = new Set<string>();
+
 export async function ensureDefaultSiteSettings(communityId: string) {
+  if (communitiesWithEnsuredDefaults.has(communityId)) {
+    return;
+  }
+  await upsertDefaultSiteSettings(communityId);
+  communitiesWithEnsuredDefaults.add(communityId);
+}
+
+async function upsertDefaultSiteSettings(communityId: string) {
   await db.siteSetting.upsert({
     where: {
       communityId_key: {
@@ -206,7 +219,8 @@ export async function createCommunity(data: {
 }): Promise<CommunitySummary> {
   const normalizedDomain = data.domain ? normalizeDomain(data.domain) : null;
 
-  return db.$transaction(async (tx) => {
+  // Provisioning writes rows for a community other than the one serving this request.
+  return runAsPlatform(() => db.$transaction(async (tx) => {
     const community = await tx.community.create({
       data: {
         name: data.name,
@@ -247,5 +261,5 @@ export async function createCommunity(data: {
     });
 
     return normalizeCommunitySummary(community) as CommunitySummary;
-  });
+  }));
 }

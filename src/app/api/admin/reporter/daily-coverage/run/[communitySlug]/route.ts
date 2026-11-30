@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { runWithTenantScope } from '@/lib/tenant-scope';
 import { runReporterDailyCoverageOrchestrator } from '@/lib/reporter/daily-coverage-orchestrator';
+import {
+  isReporterAutomationEnabled,
+  REPORTER_AUTOMATION_DISABLED_MESSAGE,
+} from '@/lib/reporter/automation-switch';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -44,6 +49,10 @@ export async function GET(
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
     }
 
+    if (!isReporterAutomationEnabled()) {
+      return NextResponse.json({ skipped: true, reason: REPORTER_AUTOMATION_DISABLED_MESSAGE });
+    }
+
     const { communitySlug } = await props.params;
     const query = querySchema.parse({
       date: request.nextUrl.searchParams.get('date') || undefined,
@@ -63,12 +72,14 @@ export async function GET(
       return NextResponse.json({ error: 'Requested community not found' }, { status: 404 });
     }
 
-    const result = await runReporterDailyCoverageOrchestrator({
-      communityId: community.id,
-      date: query.date,
-      sourceFetchLimit: query.sourceFetchLimit,
-      candidateLimit: query.candidateLimit,
-    });
+    const result = await runWithTenantScope(community.id, () =>
+      runReporterDailyCoverageOrchestrator({
+        communityId: community.id,
+        date: query.date,
+        sourceFetchLimit: query.sourceFetchLimit,
+        candidateLimit: query.candidateLimit,
+      })
+    );
 
     return NextResponse.json({
       community,
