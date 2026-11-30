@@ -36,7 +36,7 @@ Local `.env` points to `127.0.0.1:5433/highlander_today`. Production is Neon `ne
 
 ## Active work and next actions
 
-[Tenant isolation and scale](docs/decisions/0004-tenant-isolation-and-scale.md) (2026-11-30), branch `tenant-isolation-and-reporter-off`, undeployed: row-level security on 34 tenant tables, cached tenant lookup, Reporter automation off (`REPORTER_AUTOMATION_ENABLED`). Django/Angular unadopted; throttling/scaling deferred.
+[Tenant isolation and scale](docs/decisions/0004-tenant-isolation-and-scale.md) (2026-11-30), `a7ec178` live; [production migration pending](docs/operations/VERCEL.md#tenant-isolation-security-patches-and-reporter-pause-release--2026-11-30): row-level security on 34 tenant tables, Reporter automation off (`REPORTER_AUTOMATION_ENABLED`). Django/Angular unadopted; throttling/scaling deferred.
 
 [Leadership standup](docs/operations/leadership-standup.md): Daily 8:00 a.m. Eastern. Nov 30 audit confirmed another empty slate. Patton still has no recorded fetch. Verified the last documented release sorts never-fetched sources after previously fetched ones before applying its ten-source limit. [Audit evidence](docs/operations/database.md#patton-desk-source-check--2026-11-14). No confirmed standup commitments.
 
