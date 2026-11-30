@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      # Event date tests assume the community's local time zone.
+      TZ: America/New_York
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/highlander_today_test?connect_timeout=10&sslmode=disable
       HIGHLANDER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/highlander_today_test?connect_timeout=10&sslmode=disable
       NEXTAUTH_SECRET: ci-placeholder-secret
