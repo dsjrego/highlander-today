@@ -102,7 +102,7 @@ export function AdminSidebarNav({
           />
         </label>
       ) : null}
-      <p role="status" className={isFiltering && !visibleSections.length ? 'admin-sidebar-empty' : 'sr-only'}>
+      <p aria-live="polite" aria-atomic="true" className={isFiltering && !visibleSections.length ? 'admin-sidebar-empty' : 'sr-only'}>
         {isFiltering && !visibleSections.length ? 'No matching menu items.' : ''}
       </p>
       {visibleSections.map((section) => {

@@ -57,7 +57,7 @@ test.describe('compact admin interface', () => {
     await expect(sourceMonitor).toBeVisible();
     await expect(navigation.getByRole('link')).toHaveText(['Reporter', 'Source Monitor']);
     await filter.fill('no such menu item');
-    await expect(navigation.getByRole('status')).toHaveText('No matching menu items.');
+    await expect(navigation.getByText('No matching menu items.', { exact: true })).toHaveAttribute('aria-live', 'polite');
     await expect(navigation.getByRole('link')).toHaveCount(0);
     await filter.press('Escape');
     await expect(filter).toHaveValue('');
