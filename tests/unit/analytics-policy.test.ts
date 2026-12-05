@@ -36,6 +36,17 @@ describe("analytics policy and reporting contracts", () => {
       }),
     ).toEqual({ activeSeconds: 15, percent: 100 });
   });
+  it("accepts bounded campaign labels and drops URLs, email addresses and non-text tags", () => {
+    expect(
+      sanitizeAnalyticsMetadata({
+        utmSource: "  winter-news  ",
+        utmMedium: "https://example.test/?private=1",
+        utmCampaign: 12,
+        utmContent: "footer@example.test",
+        utmId: "winter_26-1",
+      }),
+    ).toEqual({ utmSource: "winter-news", utmId: "winter_26-1" });
+  });
   it("deduplicates deterministically within a tenant only", () => {
     expect(tenantEventId("tenant-a", "event")).toBe(
       tenantEventId("tenant-a", "event"),

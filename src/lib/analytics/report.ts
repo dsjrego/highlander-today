@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { z } from "zod";
 import { analyticsDateRange } from "./ranges";
 import { safeAnalyticsPath } from "./policy";
+import { getParticipationReport } from "./participation-report";
+import { sanitizeCampaignTag } from "./campaign-tags";
 import type {
   AnalyticsFilters,
   AnalyticsReport,
@@ -102,11 +104,16 @@ export async function getAnalyticsReport(
   if (!communityId) throw new Error("Tenant required");
   const { start, end, timezone, device, channel, contentType, excludeStaff } =
     filters;
-  const rows = await db.$transaction(
+  const reportData = await db.$transaction(
     async (tx) => {
       await tx.$executeRaw`SET LOCAL statement_timeout = '8000'`;
-      return tx.$queryRaw<
-        Array<{ report: Omit<AnalyticsReport, "filters" | "generatedAt"> }>
+      const [row] = await tx.$queryRaw<
+        Array<{
+          report: Omit<
+            AnalyticsReport,
+            "filters" | "generatedAt" | "participation"
+          >;
+        }>
       >(Prisma.sql`
 WITH bounds AS (
  SELECT ${start}::date AS a, ${end}::date + 1 AS b, (${end}::date - ${start}::date + 1) AS days
@@ -115,16 +122,21 @@ WITH bounds AS (
  split_part(split_part(ev."pagePath",'?',1),'#',1) AS "pagePath", (ev."occurredAt" AT TIME ZONE 'UTC' AT TIME ZONE ${timezone})::date AS day,
  NULLIF(ev."anonymousVisitorId", '') AS visitor,
  COALESCE(ev.metadata->>'device', 'unknown') AS device,
- CASE WHEN ev.metadata->>'utmSource' IS NOT NULL THEN 'CAMPAIGN' ELSE COALESCE(ev."referrerType"::text, 'UNKNOWN') END AS channel,
+ attribution.channel,
  (ev.metadata->>'origin' = 'server' AND ev."eventName"::text IN ('comment_created','reaction_added','message_started_from_content')) IS TRUE AS confirmed,
  CASE WHEN jsonb_typeof(ev.metadata->'activeSeconds') = 'number' THEN LEAST(30, GREATEST(0, (ev.metadata->>'activeSeconds')::numeric)) ELSE 0 END AS seconds
- FROM analytics_events ev, bounds
+ FROM analytics_events ev CROSS JOIN bounds
+ CROSS JOIN LATERAL (
+   SELECT CASE WHEN COALESCE(NULLIF(ev.metadata->>'utmSource', ''), NULLIF(ev.metadata->>'utmMedium', ''),
+     NULLIF(ev.metadata->>'utmCampaign', ''), NULLIF(ev.metadata->>'utmContent', ''), NULLIF(ev.metadata->>'utmId', '')) IS NOT NULL
+     THEN 'CAMPAIGN' ELSE COALESCE(ev."referrerType"::text, 'UNKNOWN') END AS channel
+ ) attribution
  WHERE ev."communityId" = ${communityId}::uuid
  AND ev."occurredAt" >= ((bounds.a - bounds.days)::timestamp AT TIME ZONE ${timezone} AT TIME ZONE 'UTC')
  AND ev."occurredAt" < (bounds.b::timestamp AT TIME ZONE ${timezone} AT TIME ZONE 'UTC')
  AND (${device} = 'all' OR COALESCE(ev.metadata->>'device','unknown') = ${device})
  AND (${contentType} = 'all' OR ev."contentType"::text = ${contentType})
- AND (${channel} = 'all' OR CASE WHEN ev.metadata->>'utmSource' IS NOT NULL THEN 'CAMPAIGN' ELSE COALESCE(ev."referrerType"::text,'UNKNOWN') END = ${channel})
+ AND (${channel} = 'all' OR attribution.channel = ${channel})
  AND (NOT ${excludeStaff} OR COALESCE(ev.metadata->>'staff','false') <> 'true')
  AND ev."pagePath" !~ '^/(admin|api|messages|profile|login|register|interviews)(/|$)'
  AND ev."pagePath" !~ '/(submit|create|edit|drafts|manage|workspace)(/|$)'
@@ -141,7 +153,9 @@ sessions AS MATERIALIZED (
  count(*) FILTER (WHERE views>0 AND (seconds>=10 OR views>=2 OR confirmed)) AS engaged, sum(seconds) AS seconds
  FROM sessions GROUP BY current
 ), page_events AS MATERIALIZED (SELECT id,"sessionId","occurredAt","pagePath",day,visitor,device,channel,"referrerHost","anonymousVisitorId",
- metadata->>'browser' AS browser,metadata->>'utmSource' AS campaign_source,metadata->>'utmMedium' AS campaign_medium,metadata->>'utmCampaign' AS campaign_name
+ metadata->>'browser' AS browser, NULLIF(metadata->>'utmSource', '') AS source,
+ NULLIF(metadata->>'utmMedium', '') AS medium, NULLIF(metadata->>'utmCampaign', '') AS campaign,
+ NULLIF(metadata->>'utmContent', '') AS content, NULLIF(metadata->>'utmId', '') AS "campaignId"
  FROM current_events WHERE "eventName"::text='page_view'),
  daily AS MATERIALIZED (SELECT day,count(*) FILTER(WHERE "eventName"::text='page_view') AS views,
  count(DISTINCT "sessionId") FILTER(WHERE "eventName"::text='page_view') AS visits,
@@ -167,14 +181,19 @@ SELECT jsonb_build_object(
  'current', jsonb_build_object('views',(SELECT count(*) FROM page_events),'visits',COALESCE((SELECT visits FROM totals WHERE current),0),'visitors',(SELECT count(DISTINCT visitor) FROM page_events),'engaged',COALESCE((SELECT engaged FROM totals WHERE current),0),'seconds',COALESCE((SELECT seconds FROM totals WHERE current),0),'actions',(SELECT count(*) FROM current_events WHERE confirmed)),
  'previous', jsonb_build_object('views',(SELECT count(*) FROM e,bounds WHERE day<bounds.a AND "eventName"::text='page_view'),'visits',COALESCE((SELECT visits FROM totals WHERE NOT current),0),'visitors',(SELECT count(DISTINCT visitor) FROM e,bounds WHERE day<bounds.a AND "eventName"::text='page_view'),'engaged',COALESCE((SELECT engaged FROM totals WHERE NOT current),0),'seconds',COALESCE((SELECT seconds FROM totals WHERE NOT current),0),'actions',(SELECT count(*) FROM e,bounds WHERE day<bounds.a AND confirmed)),
  'series', (SELECT COALESCE(jsonb_agg(row_to_json(x) ORDER BY date),'[]') FROM (
- SELECT d::date::text AS date,COALESCE(c.views,0) AS views,COALESCE(c.visits,0) AS visits,COALESCE(c.visitors,0) AS visitors,COALESCE(c.actions,0) AS actions,COALESCE(p.visits,0) AS previous
+ SELECT d::date::text AS date,COALESCE(c.views,0) AS views,COALESCE(c.visits,0) AS visits,COALESCE(c.visitors,0) AS visitors,COALESCE(c.actions,0) AS actions,COALESCE(p.visits,0) AS previous,(d::date-bounds.days)::text AS "priorDate",COALESCE(p.views,0) AS "previousViews"
  FROM bounds CROSS JOIN LATERAL generate_series(bounds.a::timestamp,(bounds.b-1)::timestamp,'1 day') d
  LEFT JOIN daily c ON c.day=d::date LEFT JOIN daily p ON p.day=d::date-bounds.days
  ) x),
  'channels', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT channel AS label, count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events GROUP BY channel ORDER BY visits DESC) x),
  'devices', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT device AS label, count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events GROUP BY device ORDER BY visits DESC) x),
  'browsers', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT COALESCE(browser,'Unknown') AS label,count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events GROUP BY 1 ORDER BY visits DESC LIMIT 12) x),
- 'campaigns', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT concat_ws(' / ',campaign_source,campaign_medium,campaign_name) AS label,count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events WHERE campaign_source IS NOT NULL GROUP BY 1 ORDER BY visits DESC LIMIT 30) x),
+ 'campaigns', (SELECT COALESCE(jsonb_agg(row_to_json(x) ORDER BY views DESC, source, medium, campaign, content, "campaignId"),'[]') FROM (
+   SELECT concat_ws(' / ',source,medium,campaign,content,"campaignId") AS label, source, medium, campaign, content, "campaignId",
+     count(*) AS views, count(DISTINCT "sessionId") AS visits, count(DISTINCT visitor) AS visitors, 0 AS actions
+   FROM page_events WHERE channel='CAMPAIGN' GROUP BY source, medium, campaign, content, "campaignId"
+   ORDER BY views DESC, source, medium, campaign, content, "campaignId" LIMIT 30
+ ) x),
  'referrers', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT COALESCE("referrerHost",'Direct / unknown') AS label,count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events GROUP BY 1 ORDER BY visits DESC LIMIT 30) x),
  'pages', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT split_part(split_part("pagePath",'?',1),'#',1) AS label,count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_events GROUP BY 1 ORDER BY views DESC LIMIT 100) x),
  'landings', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT path AS label,count(*) AS views,count(DISTINCT "sessionId") AS visits,count(DISTINCT visitor) AS visitors,0 AS actions FROM page_order WHERE entry_rank=1 GROUP BY 1 ORDER BY visits DESC LIMIT 30) x),
@@ -194,17 +213,23 @@ SELECT jsonb_build_object(
  'health', jsonb_build_object('firstEvent',(SELECT min("occurredAt") AT TIME ZONE 'UTC' FROM analytics_events WHERE "communityId"=${communityId}::uuid),'lastEvent',(SELECT max("createdAt") AT TIME ZONE 'UTC' FROM current_events),'events',(SELECT count(*) FROM current_events),'measuredPages',(SELECT count(DISTINCT "pagePath") FROM page_events),'legacyEvents',(SELECT count(*) FROM current_events WHERE COALESCE(metadata->>'schemaVersion','1')<>'2'),'unidentified',(SELECT count(*) FROM page_events WHERE "anonymousVisitorId" IS NULL),'live',(SELECT count(DISTINCT "sessionId") FROM analytics_events WHERE "communityId"=${communityId}::uuid AND "occurredAt">(now() AT TIME ZONE 'UTC')-interval '5 minutes' AND "eventName"::text='page_view'), 'vitals', (SELECT COALESCE(jsonb_agg(row_to_json(x)),'[]') FROM (SELECT metadata->>'vital' AS label,percentile_cont(.75) WITHIN GROUP(ORDER BY (metadata->>'value')::numeric) AS value,count(*) AS samples FROM current_events WHERE "eventName"::text='web_vital' AND jsonb_typeof(metadata->'value')='number' GROUP BY 1) x))
 ) AS report
 `);
+      const participation = await getParticipationReport(
+        tx,
+        communityId,
+        filters,
+      );
+      return { ...row.report, participation };
     },
     {
       timeout: 12_000,
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
     },
   );
-  const report = {
-    ...rows[0].report,
+  const report: AnalyticsReport = {
+    ...reportData,
     generatedAt: new Date().toISOString(),
     filters,
-  } as AnalyticsReport;
+  };
   // Resolve labels within the same tenant; deleted or malicious historical references disclose nothing.
   const groups = new Map<string, string[]>();
   report.content.forEach((row) => {
@@ -309,6 +334,13 @@ SELECT jsonb_build_object(
     select: { value: true },
   });
   report.health.maintenance = maintenance?.value || null;
+  // Legacy events used a broader sanitizer. Keep those labels out of the report and CSV.
+  report.campaigns = report.campaigns.filter(
+    ({ source, medium, campaign, content, campaignId }) =>
+      [source, medium, campaign, content, campaignId].every(
+        (tag) => tag === null || sanitizeCampaignTag(tag) !== null,
+      ),
+  );
   for (const key of ["pages", "landings", "exits"] as const)
     report[key] = report[key]
       .filter((row) => safeAnalyticsPath(row.label) !== null)

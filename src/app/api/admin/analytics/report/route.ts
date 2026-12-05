@@ -7,6 +7,7 @@ import {
 } from "@/lib/analytics/access";
 import { getAnalyticsReport, parseReportFilters } from "@/lib/analytics/report";
 import { csvCell } from "@/lib/analytics/csv";
+import { participationMetrics } from "@/lib/analytics/participation";
 import { consumeRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +59,8 @@ export async function GET(request: NextRequest) {
           "Sessions",
           "Distinct browsers",
           "Confirmed actions",
+          "Prior date",
+          "Prior page views",
         ],
         ...report.series.map((r) => [
           r.date,
@@ -65,6 +68,8 @@ export async function GET(request: NextRequest) {
           r.visits,
           r.visitors,
           r.actions,
+          r.priorDate,
+          r.previousViews,
         ]),
         [],
         [
@@ -86,6 +91,42 @@ export async function GET(request: NextRequest) {
         [],
         ["Channel", "Page views", "Sessions"],
         ...report.channels.map((r) => [r.label, r.views, r.visits]),
+        [],
+        [
+          "Source",
+          "Medium",
+          "Campaign",
+          "Content tag",
+          "Campaign ID",
+          "Page views",
+          "Sessions",
+        ],
+        ...report.campaigns.map((r) => [
+          r.source,
+          r.medium,
+          r.campaign,
+          r.content,
+          r.campaignId,
+          r.views,
+          r.visits,
+        ]),
+        [],
+        [
+          "Community activity",
+          "Saved records for the community. Only dates and reporting time zone apply.",
+        ],
+        ["Activity", "Selected period", "Prior period"],
+        ...participationMetrics.map(({ key, label }) => [
+          label,
+          report.participation.current[key],
+          report.participation.previous[key],
+        ]),
+        [],
+        ["Date", ...participationMetrics.map(({ label }) => label)],
+        ...report.participation.daily.map((day) => [
+          day.date,
+          ...participationMetrics.map(({ key }) => day[key]),
+        ]),
       ];
       return new NextResponse(
         "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n"),

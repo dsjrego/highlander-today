@@ -22,6 +22,12 @@ import type {
   ContentRow,
 } from "@/lib/analytics/report-types";
 import { SavedViewsSchema, type SavedView } from "@/lib/analytics/saved-views";
+import {
+  CampaignTable,
+  ParticipationDaily,
+  ParticipationSummary,
+  TrafficCoverage,
+} from "./AnalyticsReportTables";
 import "./analytics.css";
 
 const tabs = [
@@ -918,7 +924,7 @@ export default function AnalyticsDashboard({
                 ["Sessions", "visits"],
                 ["Distinct browsers", "visitors"],
                 ["Page views", "views"],
-                ["Confirmed actions", "actions"],
+                ["Tracked confirmed actions", "actions"],
               ] as const
             ).map(([label, key]) => (
               <div className="analytics-kpi" key={key}>
@@ -941,9 +947,8 @@ export default function AnalyticsDashboard({
           )}
           {!report.health.events && (
             <div className="analytics-notice">
-              No events have been measured in this period. Public-site activity
-              will populate these reports as collection runs; no sample figures
-              are shown.
+              No tracking events were recorded for these filters. Community
+              activity totals come from saved records.
             </div>
           )}
           <section
@@ -965,6 +970,14 @@ export default function AnalyticsDashboard({
                 >
                   <Trend report={report} />
                 </Panel>
+                <div className="analytics-report-section">
+                  <Panel
+                    title="Community activity"
+                    detail="Saved records · all activity in this community"
+                  >
+                    <ParticipationSummary report={report.participation} />
+                  </Panel>
+                </div>
                 <div className="analytics-grid">
                   <Panel
                     title="Content bringing people in"
@@ -1002,14 +1015,19 @@ export default function AnalyticsDashboard({
                   <Panel title="Referral hosts" detail="Sessions">
                     <Breakdown rows={report.referrers} />
                   </Panel>
-                  <Panel title="Campaigns" detail="Source / medium / campaign">
-                    <Breakdown rows={report.campaigns} />
-                  </Panel>
                   <Panel
                     title="Landing pages"
                     detail="First measured page in session"
                   >
                     <Breakdown rows={report.landings} />
+                  </Panel>
+                </div>
+                <div className="analytics-report-section">
+                  <Panel
+                    title="Campaigns"
+                    detail="Top 30 tag combinations by page views · session-entry attribution"
+                  >
+                    <CampaignTable rows={report.campaigns} />
                   </Panel>
                 </div>
                 <div className="analytics-notice">
@@ -1136,39 +1154,55 @@ export default function AnalyticsDashboard({
             {tab === "impact" && (
               <>
                 <Panel
-                  title="From discovery to participation"
-                  detail="Observed actions, with clear evidence"
+                  title="Community activity"
+                  detail="Saved records · all activity in this community"
                 >
-                  <div className="analytics-table-wrap">
-                    <table className="analytics-table">
-                      <thead>
-                        <tr>
-                          <th>Action</th>
-                          <th>Evidence</th>
-                          <th className="analytics-numeric">Count</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {report.outcomes.map((r) => (
-                          <tr key={`${r.label}:${r.confirmed}`}>
-                            <td>{friendly(r.label)}</td>
-                            <td>
-                              <span className="analytics-pill">
-                                {r.confirmed
-                                  ? "Server-confirmed"
-                                  : "Browser intent"}
-                              </span>
-                            </td>
-                            <td className="analytics-numeric">
-                              {number(r.count)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  {!report.outcomes.length && <Empty />}
+                  <ParticipationSummary report={report.participation} />
+                  <p className="analytics-report-note">
+                    Dates and reporting time zone apply to these totals. Traffic
+                    filters and staff exclusions apply only to tracked activity.
+                    Counts reflect records currently on file, including articles
+                    that are still published and individual calendar entries in
+                    recurring series.
+                  </p>
+                  <ParticipationDaily report={report.participation} />
                 </Panel>
+                <div className="analytics-report-section">
+                  <Panel
+                    title="Tracked actions"
+                    detail="Selected traffic filters"
+                  >
+                    <div className="analytics-table-wrap">
+                      <table className="analytics-table">
+                        <thead>
+                          <tr>
+                            <th>Action</th>
+                            <th>Evidence</th>
+                            <th className="analytics-numeric">Count</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {report.outcomes.map((r) => (
+                            <tr key={`${r.label}:${r.confirmed}`}>
+                              <td>{friendly(r.label)}</td>
+                              <td>
+                                <span className="analytics-pill">
+                                  {r.confirmed
+                                    ? "Server-confirmed"
+                                    : "Browser intent"}
+                                </span>
+                              </td>
+                              <td className="analytics-numeric">
+                                {number(r.count)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {!report.outcomes.length && <Empty />}
+                  </Panel>
+                </div>
                 <div className="analytics-notice">
                   Intent does not establish attendance, a completed transaction
                   or community benefit. Confirmed actions come only from
@@ -1289,6 +1323,12 @@ export default function AnalyticsDashboard({
             )}
             {tab === "health" && (
               <>
+                <Panel
+                  title="Traffic coverage"
+                  detail="Selected traffic filters"
+                >
+                  <TrafficCoverage series={report.series} />
+                </Panel>
                 <div className="analytics-grid analytics-grid-equal">
                   <Panel title="Collection health">
                     <dl>

@@ -172,6 +172,29 @@
 .analytics-workspace .analytics-grid-equal {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.analytics-workspace .analytics-report-section {
+  margin-top: 18px;
+}
+.analytics-workspace .analytics-activity-summary .admin-list-table {
+  min-width: 0;
+}
+.analytics-workspace .analytics-activity-summary .admin-list-header-cell {
+  white-space: normal;
+}
+.analytics-workspace .analytics-report-note,
+.analytics-workspace .analytics-report-details {
+  margin-top: 12px;
+}
+.analytics-workspace .analytics-report-details summary {
+  cursor: pointer;
+  color: var(--analytics-brand);
+  font-size: 13px;
+  font-weight: 600;
+  width: fit-content;
+}
+.analytics-workspace .analytics-report-details[open] summary {
+  margin-bottom: 10px;
+}
 .analytics-workspace .analytics-breakdown {
   padding: 9px 0;
 }

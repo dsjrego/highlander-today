@@ -1,6 +1,6 @@
 # Highlander Today — Current Status
 
-> **Updated:** 2026-11-30. **Owner:** project maintainer. **Scope:** handoff; historical evidence is not certification.
+> **Updated:** 2026-12-05. **Owner:** project maintainer. **Scope:** handoff; historical evidence is not certification.
 
 ## Purpose and current priority
 
@@ -56,7 +56,7 @@ News sections (2026-10-16): `2427ad3` live; [CI, 400 units/build, live desktop/m
 
 [Admin sidebar filter](docs/operations/testing.md#admin-sidebar-filter--2026-12-05) (2026-12-05): local build and desktop/mobile Chromium checks passed. Earlier admin interface `7916340` has [release evidence](docs/operations/VERCEL.md#admin-interface-release--2026-10-14) and [local checks](docs/operations/testing.md#admin-design-refinement--2026-10-14).
 
-Analytics (2026-10-13): `5cd4308` deployed; migration/live/CI verified. [Evidence](docs/product/community/CONTENT-ANALYTICS-PLAN.md#commercial-analytics-expansion-review--2026-10-13); first archive verified Oct14; baseline/digests next.
+[Analytics expansion](docs/product/community/CONTENT-ANALYTICS-PLAN.md#meadow-platform-comparison--2026-12-05) (2026-12-05): adds saved-record totals, daily traffic coverage, and expanded campaign reporting. [October release evidence](docs/product/community/CONTENT-ANALYTICS-PLAN.md#commercial-analytics-expansion-review--2026-10-13).
 
 School-source audit (2026-10-13): [24 candidates](docs/reviews/2026-10-11-news-source-audit.md#cambria-school-source-discovery--2026-10-13); four feeds pass, eight fail CDATA parsing (including Cambria Heights). No registrations changed.
 

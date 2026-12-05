@@ -106,3 +106,21 @@ test("keeps private routes and queries out of collection", async () => {
   expect(events).toHaveLength(1);
   expect(events[0].pagePath).toBe("/events");
 });
+test("keeps safe campaign content and ID from the session entry on later pages", async () => {
+  window.location.search =
+    "?utm_id=fall-26&utm_content=footer&utm_medium=a%40example.test";
+  client.trackAnalyticsEvent(event);
+  window.location.search = "?utm_id=another-id";
+  client.beginAnalyticsPage("/local-life");
+  client.trackAnalyticsEvent({ ...event, pagePath: "/local-life" });
+  await client.flushAnalytics();
+  const events = JSON.parse(fetchMock.mock.calls[0][1]!.body as string).events;
+  expect(events).toHaveLength(2);
+  for (const item of events) {
+    expect(item.metadata).toMatchObject({
+      utmId: "fall-26",
+      utmContent: "footer",
+    });
+    expect(item.metadata).not.toHaveProperty("utmMedium");
+  }
+});

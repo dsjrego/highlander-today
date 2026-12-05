@@ -1,3 +1,5 @@
+import type { ParticipationReport } from "./participation";
+
 export type AnalyticsFilters = {
   start: string;
   end: string;
@@ -22,6 +24,13 @@ export type BreakdownRow = {
   visitors: number;
   actions: number;
 };
+export type CampaignRow = BreakdownRow & {
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  content: string | null;
+  campaignId: string | null;
+};
 export type ContentRow = BreakdownRow & {
   type: string;
   id: string;
@@ -39,6 +48,7 @@ export type AnalyticsReport = {
   audience: { newlyObserved: number; seenPreviously: number };
   current: AnalyticsTotals;
   previous: AnalyticsTotals;
+  participation: ParticipationReport;
   series: Array<{
     date: string;
     views: number;
@@ -46,11 +56,13 @@ export type AnalyticsReport = {
     visitors: number;
     actions: number;
     previous: number;
+    priorDate: string;
+    previousViews: number;
   }>;
   channels: BreakdownRow[];
   devices: BreakdownRow[];
   browsers: BreakdownRow[];
-  campaigns: BreakdownRow[];
+  campaigns: CampaignRow[];
   pages: BreakdownRow[];
   referrers: BreakdownRow[];
   landings: BreakdownRow[];

@@ -83,6 +83,9 @@ test.describe("community analytics", () => {
             device: "mobile",
             pageId: "test-page",
             origin: "browser",
+            utmMedium: "email",
+            utmContent: "footer",
+            utmId: "community-news",
           },
         },
         {
@@ -186,7 +189,7 @@ test.describe("community analytics", () => {
     await page.getByLabel("Device", { exact: true }).selectOption("tablet");
     await page.getByRole("button", { name: "Apply", exact: true }).click();
     await expect(
-      page.getByText("No events have been measured in this period.", {
+      page.getByText("No tracking events were recorded for these filters.", {
         exact: false,
       }),
     ).toBeVisible();
@@ -226,6 +229,61 @@ test.describe("community analytics", () => {
       .analyze();
     expect(scan.violations).toEqual([]);
   });
+  test("shows recorded participation alongside filtered traffic coverage and campaign detail", async ({
+    page,
+    context,
+  }) => {
+    await signIn(context);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/admin/analytics?tab=impact&device=tablet");
+    const impact = page.getByRole("tabpanel", { name: "Community impact" });
+    const totals = impact.getByRole("table", {
+      name: "Community activity totals",
+    });
+    await expect(
+      totals.getByRole("row", { name: "Community joins 1 0" }),
+    ).toBeVisible();
+    await expect(
+      totals.getByRole("row", { name: "Articles published 1 0" }),
+    ).toBeVisible();
+    const summaryRegion = impact.getByRole("region", {
+      name: "Community activity totals",
+    });
+    expect(
+      await summaryRegion.evaluate(
+        (region) => region.scrollWidth <= region.clientWidth,
+      ),
+    ).toBe(true);
+    await expect(
+      page.getByText("No tracking events were recorded for these filters.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await impact.getByText("Daily community activity", { exact: true }).click();
+    await expect(
+      impact.getByRole("table", { name: "Daily community activity" }),
+    ).toBeVisible();
+
+    await page.getByRole("tab", { name: "Measurement health" }).click();
+    const health = page.getByRole("tabpanel", { name: "Measurement health" });
+    await expect(health.getByText("0 of 30 days with page views")).toHaveCount(
+      2,
+    );
+    await health.getByText("Daily traffic coverage", { exact: true }).click();
+    await expect(
+      health.getByRole("table", { name: "Daily traffic coverage" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+
+    await page.goto("/admin/analytics?tab=acquisition&channel=CAMPAIGN");
+    const campaigns = page.getByRole("table", { name: "Campaign performance" });
+    await expect(
+      campaigns.getByRole("cell", { name: "community-news" }),
+    ).toBeVisible();
+    await expect(campaigns.getByRole("cell", { name: "footer" })).toBeVisible();
+  });
   test("authenticates exports and denies foreign tenant reads/saved views", async ({
     context,
     request,
@@ -242,8 +300,13 @@ test.describe("community analytics", () => {
       `/api/admin/analytics/report?community=${communities[0]}&format=csv`,
     );
     expect(own.status()).toBe(200);
-    expect(await own.text()).toContain("Community services guide");
-    expect(await own.text()).not.toContain("foreign-private-evidence");
+    const csv = await own.text();
+    expect(csv).toContain("Community services guide");
+    expect(csv).toContain('"Community joins","1","0"');
+    expect(csv).toContain('"Prior date","Prior page views"');
+    expect(csv).toContain('"","email","","footer","community-news","1","1"');
+    expect(csv).not.toContain("foreign-private-evidence");
+    expect(csv).not.toContain(editorId);
     for (const kind of ["report", "views", "network"])
       expect(
         (

@@ -49,6 +49,7 @@ beforeAll(async () => {
         slug: randomUUID(),
         body: "Fixture",
         status: "PUBLISHED",
+        publishedAt: at(-2),
       },
     })
   ).id;
@@ -80,6 +81,7 @@ beforeAll(async () => {
           device: "mobile",
           origin: "browser",
           schemaVersion: 2,
+          utmMedium: "email",
         },
       },
       {
@@ -120,7 +122,13 @@ beforeAll(async () => {
         eventName: "page_view",
         sessionId: "session-two",
         occurredAt: at(-1),
-        metadata: { pageId: "page-two", device: "desktop", schemaVersion: 2 },
+        metadata: {
+          pageId: "page-two",
+          device: "desktop",
+          schemaVersion: 2,
+          utmId: "fall-26",
+          utmContent: "footnote",
+        },
       },
       {
         ...base,
@@ -143,7 +151,12 @@ beforeAll(async () => {
         anonymousVisitorId: "browser-two",
         sessionId: "session-three",
         occurredAt: at(-1),
-        metadata: { pageId: "page-three", device: "desktop", schemaVersion: 2 },
+        metadata: {
+          pageId: "page-three",
+          device: "desktop",
+          schemaVersion: 2,
+          utmSource: "legacy@example.test",
+        },
       },
       {
         ...base,
@@ -162,6 +175,7 @@ afterAll(async () => {
   await prisma.analyticsEvent.deleteMany({
     where: { communityId: { in: ids } },
   });
+  await prisma.event.deleteMany({ where: { communityId: { in: ids } } });
   await prisma.community.deleteMany({ where: { id: { in: ids } } });
   if (userId) await prisma.user.delete({ where: { id: userId } });
   await prisma.$disconnect();
@@ -228,6 +242,223 @@ test("applies segments and handles empty periods without inventing counts", asyn
   });
   expect(empty.current.views).toBe(0);
   expect(empty.series).toHaveLength(7);
+});
+
+test("counts retained community records by tenant and local date even when no traffic matches", async () => {
+  const communityId = ids[0];
+  await prisma.userCommunityMembership.createMany({
+    data: [
+      { communityId, userId, role: "EDITOR", joinedAt: at(-2, 1) },
+      { communityId: ids[1], userId, joinedAt: at(-1) },
+    ],
+  });
+  const article = {
+    authorUserId: userId,
+    title: "Report fixture",
+    body: "Fixture",
+    status: "PUBLISHED" as const,
+  };
+  await prisma.article.createMany({
+    data: [
+      { ...article, communityId, slug: randomUUID(), publishedAt: at(-7, 1) },
+      {
+        ...article,
+        communityId: ids[1],
+        slug: randomUUID(),
+        publishedAt: at(-1),
+      },
+      {
+        ...article,
+        communityId,
+        slug: randomUUID(),
+        publishedAt: at(-1),
+        status: "UNPUBLISHED",
+      },
+    ],
+  });
+  const location = await prisma.location.create({
+    data: {
+      communityId,
+      addressLine1: "Main Street",
+      city: "Patton",
+      state: "PA",
+      normalizedAddressKey: randomUUID(),
+    },
+  });
+  await prisma.event.create({
+    data: {
+      communityId,
+      locationId: location.id,
+      submittedByUserId: userId,
+      title: "Calendar fixture",
+      startDatetime: at(30),
+      createdAt: at(-2, 1),
+    },
+  });
+  const store = await prisma.store.create({
+    data: {
+      communityId,
+      ownerUserId: userId,
+      name: "Store fixture",
+      slug: randomUUID(),
+    },
+  });
+  await prisma.marketplaceListing.create({
+    data: {
+      communityId,
+      storeId: store.id,
+      authorUserId: userId,
+      title: "Listing fixture",
+      priceCents: 0,
+      category: "Fixture",
+      contactMethod: "Fixture",
+      createdAt: at(-2, 1),
+    },
+  });
+  const organization = await prisma.organization.create({
+    data: {
+      communityId,
+      createdByUserId: userId,
+      name: "Organization fixture",
+      slug: randomUUID(),
+      directoryGroup: "ORGANIZATION",
+      organizationType: "Fixture",
+    },
+  });
+  const form = await prisma.organizationForm.create({
+    data: {
+      organizationId: organization.id,
+      createdByUserId: userId,
+      title: "Form fixture",
+      slug: randomUUID(),
+    },
+  });
+  await prisma.organizationFormSubmission.create({
+    data: {
+      communityId,
+      organizationId: organization.id,
+      formId: form.id,
+      submittedAt: at(-2, 1),
+    },
+  });
+
+  const report = await getAnalyticsReport(communityId, {
+    start: date(-6),
+    end: date(0),
+    timezone: "America/New_York",
+    device: "tablet",
+    channel: "CAMPAIGN",
+    contentType: "RECIPE",
+    excludeStaff: true,
+  });
+  expect(report.current.views).toBe(0);
+  expect(report.health.events).toBe(0);
+  expect(report.participation.current).toEqual({
+    joins: 1,
+    publications: 1,
+    calendarEntries: 1,
+    listings: 1,
+    formSubmissions: 1,
+  });
+  expect(report.participation.previous).toEqual({
+    joins: 0,
+    publications: 1,
+    calendarEntries: 0,
+    listings: 0,
+    formSubmissions: 0,
+  });
+  expect(report.participation.daily).toHaveLength(7);
+  expect(
+    report.participation.daily.find((day) => day.date === date(-3)),
+  ).toEqual({
+    date: date(-3),
+    joins: 1,
+    publications: 0,
+    calendarEntries: 1,
+    listings: 1,
+    formSubmissions: 1,
+  });
+  expect(
+    report.participation.daily.find((day) => day.date === date(-2))
+      ?.publications,
+  ).toBe(1);
+  expect(JSON.stringify(report.participation)).not.toContain(userId);
+});
+
+test("includes both repeated hours on a 25-hour local day and excludes the following midnight", async () => {
+  await prisma.article.createMany({
+    data: [
+      "2026-11-01T05:30:00Z",
+      "2026-11-01T06:30:00Z",
+      "2026-11-02T04:59:59Z",
+      "2026-11-02T05:00:00Z",
+    ].map((time) => ({
+      communityId: ids[1],
+      authorUserId: userId,
+      title: "DST fixture",
+      slug: randomUUID(),
+      body: "Fixture",
+      status: "PUBLISHED",
+      publishedAt: new Date(time),
+    })),
+  });
+  const report = await getAnalyticsReport(ids[1], {
+    start: "2026-11-01",
+    end: "2026-11-01",
+    timezone: "America/New_York",
+    device: "all",
+    channel: "all",
+    contentType: "all",
+    excludeStaff: true,
+  });
+  expect(report.participation.current.publications).toBe(3);
+  expect(report.participation.daily[0].publications).toBe(3);
+});
+
+test("reports partial tags and day-aligned coverage while hiding unsafe legacy campaign labels", async () => {
+  const filters = {
+    start: date(-6),
+    end: date(0),
+    timezone: "UTC",
+    device: "all",
+    channel: "all",
+    contentType: "all",
+    excludeStaff: true,
+  };
+  const report = await getAnalyticsReport(ids[0], filters);
+  expect(report.campaigns).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        source: null,
+        medium: "email",
+        campaign: null,
+        views: 1,
+      }),
+      expect.objectContaining({
+        source: null,
+        content: "footnote",
+        campaignId: "fall-26",
+        views: 1,
+      }),
+    ]),
+  );
+  expect(JSON.stringify(report.campaigns)).not.toContain("legacy@example.test");
+  expect(
+    report.series.filter((day) => day.views > 0).map((day) => day.date),
+  ).toEqual([date(-2), date(-1)]);
+  expect(report.series.filter((day) => day.previousViews > 0)).toEqual([
+    expect.objectContaining({
+      date: date(-1),
+      priorDate: date(-8),
+      previousViews: 1,
+    }),
+  ]);
+  const campaign = await getAnalyticsReport(ids[0], {
+    ...filters,
+    channel: "CAMPAIGN",
+    device: "mobile",
+  });
+  expect(campaign.current.views).toBe(1);
 });
 
 test("recomputes tenant-qualified daily history idempotently without adding unique counts", async () => {

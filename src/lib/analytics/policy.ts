@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { campaignTags, sanitizeCampaignTag } from "./campaign-tags";
 import type { AnalyticsClientEventInput } from "./types";
 
 export const RAW_RETENTION_DAYS = 90;
@@ -30,9 +31,6 @@ const textKeys = [
   "pageId",
   "device",
   "browser",
-  "utmSource",
-  "utmMedium",
-  "utmCampaign",
   "entryChannel",
   "entryHost",
   "clientVersion",
@@ -55,6 +53,10 @@ export function sanitizeAnalyticsMetadata(
       value <= 3_600_000
     )
       result[key] = value;
+  }
+  for (const [, key] of campaignTags) {
+    const tag = sanitizeCampaignTag(input?.[key]);
+    if (tag) result[key] = tag;
   }
   return result;
 }

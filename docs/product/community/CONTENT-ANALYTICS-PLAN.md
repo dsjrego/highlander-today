@@ -5,6 +5,18 @@
 
 ## Purpose
 
+### Meadow Platform comparison — 2026-12-05
+
+Release scope on Dec 5: owner authorized shipping the analytics changes through `main`, based on `cf65531`.
+
+Reviewed Meadow Platform's local analytics documentation, dashboard, and `backend/core/services/platform_analytics.py` at `b3f45a0f`. The service applies authoritative daily business metrics to both comparison periods and counts campaign page views when any supported tag is present. Highlander already has first-party audience, acquisition, content, event-based outcomes, and report exports. Meadow's transferable distinction is reporting outcomes directly from authoritative tenant records and exposing traffic coverage separately, so a collection outage or browser opt-out cannot suppress operational totals. This comparison uses source and documentation only.
+
+The Highlander adaptation reports tenant memberships by join date, currently published articles by publication date, calendar and marketplace records by creation date, and organization form submissions by submission date. Calendar series contribute one record per saved occurrence. The report uses the selected time zone and an immediately preceding comparison of equal calendar length. Device, channel, content type, and staff filters apply to tracked activity. Conversations lack an authoritative tenant key, so analytics uses the existing content-attributed conversation events.
+
+Measurement Health shows dates with recorded page views for the selected traffic segment and the aligned prior period. A day without views may reflect quiet traffic, a filter, or a collection gap. Acquisition reports the top 30 observed combinations of source, medium, campaign, content tag, and campaign ID by page views, using the existing first-party session-entry attribution. Content and ID tags become available as new events arrive. The authenticated CSV includes community activity, the campaign breakdown, and paired coverage counts.
+
+Local verification on Dec 5: production build, 448 unit tests, typecheck, scoped ESLint, repository standards, nine analytics integration cases, and all seven analytics Chromium cases passed. Coverage includes tenant isolation, saved-record totals with no matching traffic, New York midnight and fall-back boundaries, safe campaign tags, authenticated CSV exports, and the analytics Axe scan. Desktop and mobile screenshots were reviewed. The mobile viewport assertion and final screenshot confirm both community activity comparison columns fit at 390 px without horizontal scrolling. All six existing migrations applied to a fresh loopback-only PostgreSQL 16 `highlander_today_test` container. The implementation introduces no schema change.
+
 ### Commercial analytics expansion review — 2026-10-13
 
 **Status:** core suite committed, pushed and deployed to production; live verification passed. **Updated:** 2026-10-13. **Owner:** project maintainer. The owner authorized implementation after reviewing the package and interface concept. Preserve the first-party/privacy/usefulness principles below.

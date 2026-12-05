@@ -1,6 +1,7 @@
 "use client";
 
 import { safeAnalyticsPath } from "./paths";
+import { campaignTags, sanitizeCampaignTag } from "./campaign-tags";
 import type { AnalyticsClientEventInput } from "./types";
 
 const IDLE_MS = 30 * 60_000;
@@ -215,13 +216,9 @@ export function trackAnalyticsEvent(
           : "Other";
   const url = new URL(window.location.href);
   const campaigns: Record<string, string> = {};
-  for (const [param, key] of [
-    ["utm_source", "utmSource"],
-    ["utm_medium", "utmMedium"],
-    ["utm_campaign", "utmCampaign"],
-  ]) {
-    const value = url.searchParams.get(param);
-    if (value) campaigns[key] = value.slice(0, 100);
+  for (const [param, key] of campaignTags) {
+    const value = sanitizeCampaignTag(url.searchParams.get(param));
+    if (value) campaigns[key] = value;
   }
   const identity = ids();
   const entryKey = `analytics:${tenantKey()}:entry`;
