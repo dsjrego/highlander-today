@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 
-import type { AdminNavSection } from '@/lib/admin-navigation';
+import { filterAdminNavSections, type AdminNavSection } from '@/lib/admin-navigation';
 import { ActionTooltip } from '@/components/shared/ActionTooltip';
 import { AdminNavIcon } from './AdminNavIcon';
 
@@ -22,7 +22,7 @@ function isActivePath(pathname: string, href: string) {
 export function AdminSidebarNav({
   sections,
   collapsed = false,
-  draggable = false,
+  draggable: allowDrag = false,
   draggedHref = null,
   draggedSectionTitle = null,
   onDragStart,
@@ -45,8 +45,17 @@ export function AdminSidebarNav({
   onMoveSection?: (sourceTitle: string, targetTitle: string) => void;
 }) {
   const pathname = usePathname();
+  const [filterQuery, setFilterQuery] = useState('');
   const [dragOverSection, setDragOverSection] = useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const isFiltering = !collapsed && filterQuery.trim().length > 0;
+  const visibleSections = isFiltering ? filterAdminNavSections(sections, filterQuery) : sections;
+  const draggable = allowDrag && !isFiltering;
+  const activeChildParents = new Set(
+    sections.flatMap((section) => section.items)
+      .filter((item) => item.children?.some((child) => isActivePath(pathname, child.href)))
+      .map((item) => item.href)
+  );
 
   useEffect(() => {
     try {
@@ -76,16 +85,36 @@ export function AdminSidebarNav({
 
   return (
     <nav className="admin-sidebar-nav" aria-label="Admin navigation">
-      {sections.map((section) => {
+      {!collapsed ? (
+        <label className="admin-list-filter">
+          <span className="admin-list-filter-label">Filter menu</span>
+          <input
+            type="search"
+            className="admin-list-filter-input"
+            value={filterQuery}
+            onChange={(event) => setFilterQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !event.nativeEvent.isComposing && filterQuery) {
+                event.preventDefault();
+                setFilterQuery('');
+              }
+            }}
+          />
+        </label>
+      ) : null}
+      <p role="status" className={isFiltering && !visibleSections.length ? 'admin-sidebar-empty' : 'sr-only'}>
+        {isFiltering && !visibleSections.length ? 'No matching menu items.' : ''}
+      </p>
+      {visibleSections.map((section) => {
         const hasActiveItem = section.items.some((item) =>
-          isActivePath(pathname, item.href) || item.children?.some((child) => isActivePath(pathname, child.href))
+          isActivePath(pathname, item.href) || activeChildParents.has(item.href)
         );
-        const isSectionCollapsed = !collapsed && !hasActiveItem && collapsedSections[section.title] === true;
+        const isSectionCollapsed = !collapsed && !isFiltering && !hasActiveItem && collapsedSections[section.title] === true;
 
         return (
           <div
             key={section.title}
-            className={`admin-sidebar-section ${dragOverSection === section.title ? 'is-drop-target' : ''} ${isSectionCollapsed ? 'is-collapsed' : ''}`}
+            className={`admin-sidebar-section ${draggable && dragOverSection === section.title ? 'is-drop-target' : ''} ${isSectionCollapsed ? 'is-collapsed' : ''}`}
             onDragOver={(event) => {
               if (!draggable || (!draggedHref && !draggedSectionTitle)) {
                 return;
@@ -115,7 +144,9 @@ export function AdminSidebarNav({
               setDragOverSection(null);
             }}
           >
-            {!collapsed ? (
+            {isFiltering ? (
+              <div className="admin-sidebar-section-label admin-sidebar-section-title">{section.title}</div>
+            ) : !collapsed ? (
               <button
                 type="button"
                 className="admin-sidebar-section-toggle"
@@ -145,9 +176,8 @@ export function AdminSidebarNav({
                 className="admin-sidebar-section-list"
               >
                 {section.items.map((item) => {
-                  const hasActiveChild = item.children?.some((child) => isActivePath(pathname, child.href));
-                  const isActive = isActivePath(pathname, item.href) && !hasActiveChild;
-                  const isDragged = draggedHref === item.href;
+                  const isActive = isActivePath(pathname, item.href) && !activeChildParents.has(item.href);
+                  const isDragged = draggable && draggedHref === item.href;
 
                   return (
                     <div key={item.href} className="admin-sidebar-item">

@@ -54,7 +54,7 @@ News sections (2026-10-16): `2427ad3` live; [CI, 400 units/build, live desktop/m
 
 [Candidate dismissal](docs/operations/VERCEL.md#candidate-dismissal-release--2026-10-15) (2026-10-15): `7a75fb4` live; migration,CI/live checks pass; unrelated edits preserved.
 
-Admin interface (2026-10-14): `7916340` live/READY; CI, access checks and authenticated dashboard/native-scrollbar bounds pass. Shared compact components/CSS from `82ac23a`; exact release367 units/build/ten browser cases and follow-up checks passed. Unrelated edits preserved. [Release evidence](docs/operations/VERCEL.md#admin-interface-release--2026-10-14), [broader local checks](docs/operations/testing.md#admin-design-refinement--2026-10-14).
+[Admin sidebar filter](docs/operations/testing.md#admin-sidebar-filter--2026-12-05) (2026-12-05): local build and desktop/mobile Chromium checks passed. Earlier admin interface `7916340` has [release evidence](docs/operations/VERCEL.md#admin-interface-release--2026-10-14) and [local checks](docs/operations/testing.md#admin-design-refinement--2026-10-14).
 
 Analytics (2026-10-13): `5cd4308` deployed; migration/live/CI verified. [Evidence](docs/product/community/CONTENT-ANALYTICS-PLAN.md#commercial-analytics-expansion-review--2026-10-13); first archive verified Oct14; baseline/digests next.
 

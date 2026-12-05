@@ -42,6 +42,40 @@ test.describe('compact admin interface', () => {
     await context.addCookies([{ name: 'next-auth.session-token', value, url: 'http://127.0.0.1:3105', httpOnly: true, sameSite: 'Lax' }]);
   }
 
+  test('sidebar filters live on desktop and mobile and restores collapsed groups', async ({ page, context }) => {
+    await editorSession(context);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/admin');
+    const navigation = page.getByRole('navigation', { name: 'Admin navigation' });
+    const filter = navigation.getByRole('searchbox', { name: 'Filter menu' });
+    const publishing = navigation.getByRole('button', { name: /^Publishing/ });
+    const sourceMonitor = navigation.getByRole('link', { name: 'Source Monitor' });
+
+    await publishing.click();
+    await expect(publishing).toHaveAttribute('aria-expanded', 'false');
+    await filter.pressSequentially('sOuRcE');
+    await expect(sourceMonitor).toBeVisible();
+    await expect(navigation.getByRole('link')).toHaveText(['Reporter', 'Source Monitor']);
+    await filter.fill('no such menu item');
+    await expect(navigation.getByRole('status')).toHaveText('No matching menu items.');
+    await expect(navigation.getByRole('link')).toHaveCount(0);
+    await filter.press('Escape');
+    await expect(filter).toHaveValue('');
+    await expect(filter).toBeFocused();
+    await expect(publishing).toHaveAttribute('aria-expanded', 'false');
+
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(navigation).toBeHidden();
+    await page.getByText('Administration navigation', { exact: true }).click();
+    await filter.fill('source');
+    await expect(navigation.getByRole('link')).toHaveText(['Reporter', 'Source Monitor']);
+    await sourceMonitor.click();
+    await expect(page).toHaveURL(/\/admin\/reporter\/sources$/);
+    await expect(sourceMonitor).toHaveAttribute('aria-current', 'page');
+    await filter.fill('public intake');
+    await expect(navigation.getByRole('link', { name: 'Reporter', exact: true })).not.toHaveAttribute('aria-current');
+  });
+
   test('compact admin tables, icon actions and responsive navigation remain accessible', async ({ page, context }, testInfo) => {
     await editorSession(context);
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -111,7 +145,7 @@ test.describe('compact admin interface', () => {
     await expect(page.getByRole('region', { name: `Details for ${first.name}` })).toHaveCount(0);
     await expect(page.getByRole('region', { name: `Details for ${second.name}` })).toBeVisible();
     await secondRow.getByRole('button', { name: 'Close store details', exact: true }).click();
-    await page.getByRole('searchbox').fill(second.name);
+    await page.getByRole('searchbox', { name: 'Store, owner or email' }).fill(second.name);
     await page.getByRole('button', { name: 'Search stores', exact: true }).click();
     await expect(firstRow).toHaveCount(0);
     await expect(secondRow).toBeVisible();

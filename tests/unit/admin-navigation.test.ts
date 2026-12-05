@@ -1,4 +1,24 @@
-import { getVisibleAdminNavSections, normalizeAdminNavSections } from '@/lib/admin-navigation';
+import { filterAdminNavSections, getVisibleAdminNavSections, normalizeAdminNavSections } from '@/lib/admin-navigation';
+
+test('sidebar filtering matches partial labels and keeps the parent of a nested match', () => {
+  const sections = getVisibleAdminNavSections(false);
+
+  expect(filterAdminNavSections(sections, '  sOurCe mon  ')).toEqual([
+    {
+      title: 'Publishing',
+      items: [{
+        href: '/admin/reporter',
+        label: 'Reporter',
+        children: [{ href: '/admin/reporter/sources', label: 'Source Monitor' }],
+      }],
+    },
+  ]);
+  expect(filterAdminNavSections(sections, 'publish')).toEqual(
+    sections.filter((section) => section.title === 'Publishing')
+  );
+  expect(filterAdminNavSections(sections, '   ')).toBe(sections);
+  expect(filterAdminNavSections(sections, 'Super Admin')).toEqual([]);
+});
 
 test('Reporter submenu follows its parent through persisted section ordering', () => {
   const sections = normalizeAdminNavSections(getVisibleAdminNavSections(false), {

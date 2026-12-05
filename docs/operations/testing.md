@@ -3,6 +3,14 @@
 
 > **Status:** current runbook. **Updated:** 2026-10-11. **Owner:** project maintainer.
 
+## Admin sidebar filter — 2026-12-05
+
+The owner requested a filter that narrows the admin menu as they type. Desktop and mobile filter the ordered, role-scoped menu by partial section titles or link labels, ignoring case. Nested matches retain their parent. Matching groups open temporarily, and Esc clears the query and restores saved group visibility. The icon-only sidebar shows the unfiltered menu.
+
+The owner authorized shipping through `main` on 2026-12-05. A fresh fetch confirmed `origin/main` and the primary checkout's branch share base `3053a6f`. The separate `codex/admin-sidebar-filter` checkout contains seven scoped files and passed repository standards and whitespace checks.
+
+All 446 unit tests, scoped ESLint, typecheck, whitespace, and repository standards passed. The normal localhost Postgres listener was unavailable. All migrations applied successfully to a disposable `highlander_today_test` database using Docker's CI image `postgres:16-alpine`. The production build and all three admin interface Chromium cases passed in a source copy outside the checkout. Coverage includes live typing, nested navigation, the empty state, Esc and focus, saved group visibility, the mobile disclosure, the existing sidebar Axe scan, and the store search regression.
+
 ## Homepage hero removal — 2026-10-16
 
 Owner reports Remove clears all article selections before saving. `removeHeroItem` set both `heroItem: null` and `linkItems: []`. The API requires a hero when links exist; data resolution treats the first pinned item as hero. `removeHomepageHeroItem` now removes only the selected hero, promotes the first supporting item and retains the remaining order. User had not saved; reload restores persisted selections. No API/schema changes. Previous release authorization carried forward to this scoped correction; unrelated work preserved.

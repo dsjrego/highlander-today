@@ -81,6 +81,29 @@ export function getVisibleAdminNavSections(isSuperAdmin: boolean): ReadonlyArray
   return isSuperAdmin ? [...defaultAdminNavSections, superAdminNavSection] : defaultAdminNavSections;
 }
 
+export function filterAdminNavSections(
+  sections: ReadonlyArray<AdminNavSection>,
+  query: string
+): ReadonlyArray<AdminNavSection> {
+  const term = query.trim().toLowerCase();
+  if (!term) return sections;
+
+  const matches = (label: string) => label.toLowerCase().includes(term);
+
+  return sections.flatMap((section) => {
+    if (matches(section.title)) return [section];
+
+    const items = section.items.flatMap((item) => {
+      if (matches(item.label)) return [item];
+
+      const children = item.children?.filter((child) => matches(child.label));
+      return children?.length ? [{ ...item, children }] : [];
+    });
+
+    return items.length ? [{ ...section, items }] : [];
+  });
+}
+
 export function normalizeAdminNavSections(
   sourceSections: ReadonlyArray<AdminNavSection>,
   sidebarOrder: AdminSidebarOrder
