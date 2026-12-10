@@ -13,6 +13,7 @@ import { authOptions } from "@/lib/auth";
 import { getAboutNavItems } from "@/lib/about";
 import { getCurrentCommunity } from "@/lib/community";
 import { SUPPORT_NAV_ITEMS } from "@/lib/support";
+import { normalizeDomain } from "@/lib/tenant";
 import { resolveTenantTheme } from "@/lib/theme/resolve-theme";
 import { themeToCssVars } from "@/lib/theme/to-css-vars";
 import { db } from '@/lib/db';
@@ -110,6 +111,7 @@ export default async function RootLayout({
 }) {
   const session = await getServerSession(authOptions);
   const requestHeaders = await headers();
+  const isHighlanderDomain = normalizeDomain(requestHeaders.get('host') ?? '') === 'highlander.today';
   const cookieStore = await cookies();
   const currentCommunity = await getCurrentCommunity({ headers: requestHeaders });
   const analyticsSetting = currentCommunity ? await db.siteSetting.findUnique({ where: { communityId_key: { communityId: currentCommunity.id, key: 'analytics_enabled' } }, select: { value: true } }) : null;
@@ -149,6 +151,11 @@ export default async function RootLayout({
       data-theme-mode={resolvedTheme.mode}
       data-theme-tenant-preview={previewTenantSlug ?? undefined}
     >
+      <head>
+        {isHighlanderDomain && (
+          <meta name="business-profile-verification" content="OoUx0fqfmbaH1iDEK0WPvT9fxbHQLRdV-jQcZSSO3o4" />
+        )}
+      </head>
       <body className="app-body">
         <a href="#main-content" className="skip-link">
           Skip to main content
